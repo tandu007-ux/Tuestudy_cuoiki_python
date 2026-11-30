@@ -1,0 +1,428 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}Học — Kho bài đọc & Khái niệm — TueStudy{% endblock %}
+
+{% block extra_css %}
+<style>
+  .filter-pill-btn {
+    border: 1.5px solid #bfdbfe;
+    background: #ffffff;
+    color: #1d4ed8;
+    font-weight: 600;
+    font-size: 0.84rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .filter-pill-btn:hover,
+  .filter-pill-btn.active {
+    background: linear-gradient(135deg, #2563eb, #0284c7);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .study-article-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .study-article-card:hover {
+    transform: translateY(-4px);
+    border-color: #60a5fa;
+    box-shadow: 0 14px 26px rgba(37, 99, 235, 0.1);
+  }
+
+  .article-ic-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .extra-note-panel {
+    background: #f8fafc;
+    border-left: 3px solid #2563eb;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #334155;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="clean-card p-4 mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">Phần Học — 12 bài đọc</span>
+      <h3 class="fw-bold text-primary mb-1">Bài viết khái niệm môn học, Cấu trúc & Thuật toán</h3>
+      <div class="text-muted small">
+        Đọc kỹ các khái niệm và cấu trúc thuật toán trước khi làm bài đánh giá năng lực 30 câu.
+      </div>
+    </div>
+    <a href="{% url 'courses:take_quiz' %}" class="btn-blue-solid px-4 py-2">
+      <i class="bi bi-ui-checks-grid"></i> Thi đánh giá 30 câu
+    </a>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top" id="learnFilterBar">
+    <button type="button" class="filter-pill-btn active" data-filter="all">Tất cả (12)</button>
+    <button type="button" class="filter-pill-btn" data-filter="oop_web">Lập trình & Web</button>
+    <button type="button" class="filter-pill-btn" data-filter="struct">Cấu trúc dữ liệu</button>
+    <button type="button" class="filter-pill-btn" data-filter="algo">Thuật toán & Big-O</button>
+    <button type="button" class="filter-pill-btn" data-filter="db_net">CSDL, Mạng & KTPM</button>
+  </div>
+</div>
+
+{% if search_query %}
+<div class="alert alert-primary rounded-4 border-0 mb-4">
+  Đang tìm kiếm với từ khóa: <strong>{{ search_query }}</strong>
+</div>
+{% endif %}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="learnArticleList">
+  <!-- 1 -->
+  <div class="col learn-card-item" data-cat="oop_web">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #2563eb, #3b82f6)"><i class="bi bi-layers-fill"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Web Backend • Django</span>
+        </div>
+        <h6 class="fw-bold mb-2">1. Kiến trúc MVT & luồng xử lý Request trong Django</h6>
+        <p class="small text-muted mb-0">
+          Django tổ chức ứng dụng theo <strong>Model</strong> (định nghĩa dữ liệu & truy vấn ORM), <strong>View</strong> (xử lý logic nghiệp vụ) và <strong>Template</strong> (hiển thị giao diện HTML).
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Ghi nhớ nhanh:</strong> Khi người dùng gửi URL, Django khớp tuyến qua <code>urls.py</code> → gọi <code>view</code> → lấy dữ liệu từ <code>Model</code> → đổ vào <code>Template</code> trả về HTML.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="col learn-card-item" data-cat="oop_web">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #4f46e5, #6366f1)"><i class="bi bi-box-seam-fill"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">OOP • Java</span>
+        </div>
+        <h6 class="fw-bold mb-2">2. Đóng gói, Kế thừa, Đa hình & Trừu tượng</h6>
+        <p class="small text-muted mb-0">
+          <strong>Đóng gói</strong> bảo vệ trạng thái đối tượng; <strong>Kế thừa</strong> tái sử dụng thuộc tính/phương thức; <strong>Đa hình</strong> cho phép nhiều hành vi cùng tên; <strong>Trừu tượng</strong> ẩn chi tiết cài đặt.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Phân biệt nhanh:</strong> Nạp chồng (Overloading) xảy ra trong cùng lớp với tham số khác nhau; Ghi đè (Overriding) xảy ra ở lớp con khi cài đặt lại phương thức lớp cha.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="col learn-card-item" data-cat="oop_web">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #0284c7, #0ea5e9)"><i class="bi bi-code-square"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Frontend & Web</span>
+        </div>
+        <h6 class="fw-bold mb-2">3. HTML ngữ nghĩa, CSS layout & trạng thái giao diện</h6>
+        <p class="small text-muted mb-0">
+          HTML xác định cấu trúc nội dung; CSS điều khiển màu sắc, khoảng cách và bố cục đáp ứng (Flexbox / Grid); JavaScript xử lý tương tác trực tiếp trên trình duyệt.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Mẹo thực hành:</strong> Tách riêng cấu trúc HTML, lớp kiểu CSS và logic JS giúp dễ bảo trì và tránh xung đột khi mở rộng trang.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="col learn-card-item" data-cat="struct">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #0d9488, #14b8a6)"><i class="bi bi-list-ol"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Cấu trúc • Mảng & List</span>
+        </div>
+        <h6 class="fw-bold mb-2">4. Mảng (Array) & Danh sách liên kết (Linked List)</h6>
+        <p class="small text-muted mb-0">
+          Mảng có ưu thế truy cập theo chỉ mục O(1) nhưng chèn/xóa giữa danh sách cần dời phần tử; danh sách liên kết linh hoạt khi thêm/bớt phần tử ở đầu hoặc vị trí đã biết.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Khi nào dùng:</strong> Ưu tiên mảng/danh sách động khi hay truy vấn theo chỉ số; ưu tiên danh sách liên kết khi thường xuyên chèn/xóa nút động.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="col learn-card-item" data-cat="struct">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #059669, #10b981)"><i class="bi bi-stack"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Cấu trúc • Stack & Queue</span>
+        </div>
+        <h6 class="fw-bold mb-2">5. Ngăn xếp (LIFO) & Hàng đợi (FIFO)</h6>
+        <p class="small text-muted mb-0">
+          <strong>Stack</strong> (vào sau ra trước) phục vụ quay lui, hoàn tác thao tác và lưu ngữ cảnh lời gọi hàm; <strong>Queue</strong> (vào trước ra trước) phục vụ hàng đợi xử lý và duyệt BFS.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Thao tác chuẩn:</strong> Stack dùng <code>push</code> / <code>pop</code>; Queue dùng <code>enqueue</code> / <code>dequeue</code>.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="col learn-card-item" data-cat="struct">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #2563eb, #06b6d4)"><i class="bi bi-diagram-3-fill"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Cấu trúc • Cây & Hash</span>
+        </div>
+        <h6 class="fw-bold mb-2">6. Cây nhị phân tìm kiếm (BST) & Bảng băm</h6>
+        <p class="small text-muted mb-0">
+          Cây nhị phân phân cấp dữ liệu dạng cha - con; cây tìm kiếm nhị phân sắp xếp nhánh trái nhỏ hơn và nhánh phải lớn hơn để hỗ trợ tìm kiếm nhanh.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Bảng băm (Hash Table):</strong> Dùng hàm băm đổi khóa thành chỉ mục lưu trữ, tra cứu nhanh và cần xử lý đụng độ khi hai khóa cùng rơi vào một ô.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="col learn-card-item" data-cat="algo">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #d97706, #f59e0b)"><i class="bi bi-search"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Thuật toán • Tìm kiếm</span>
+        </div>
+        <h6 class="fw-bold mb-2">7. Tìm kiếm tuyến tính & Tìm kiếm nhị phân</h6>
+        <p class="small text-muted mb-0">
+          Tìm kiếm tuyến tính kiểm tra từng phần tử O(n); tìm kiếm nhị phân chia đôi đoạn tìm kiếm mỗi bước trên mảng đã sắp xếp nên đạt độ phức tạp trung bình O(log n).
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Điều kiện bắt buộc:</strong> Chỉ áp dụng Tìm kiếm nhị phân khi dữ liệu đã được sắp xếp theo thứ tự tăng hoặc giảm dần.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="col learn-card-item" data-cat="algo">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #ea580c, #f97316)"><i class="bi bi-sort-numeric-down"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Thuật toán • Sắp xếp</span>
+        </div>
+        <h6 class="fw-bold mb-2">8. Các nhóm thuật toán sắp xếp cơ bản & nâng cao</h6>
+        <p class="small text-muted mb-0">
+          Nổi bọt, chọn, chèn dễ cài đặt với độ phức tạp trung bình O(n²); sắp xếp trộn (Merge Sort) và sắp xếp nhanh (Quick Sort) hiệu quả hơn trên dữ liệu lớn với O(n log n).
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Ghi nhớ:</strong> Chọn thuật toán phù hợp với cỡ dữ liệu và yêu cầu tính ổn định (stability) khi sắp xếp bản ghi.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="col learn-card-item" data-cat="algo">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #4f46e5, #0ea5e9)"><i class="bi bi-speedometer2"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Thuật toán • Big-O</span>
+        </div>
+        <h6 class="fw-bold mb-2">9. Đánh giá độ phức tạp thuật toán bằng Big-O</h6>
+        <p class="small text-muted mb-0">
+          Big-O biểu diễn giới hạn tăng trưởng số phép toán hoặc bộ nhớ theo kích thước đầu vào n, bỏ qua hằng số nhỏ và hạng tử bậc thấp để so sánh khả năng mở rộng.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Thứ tự phổ biến:</strong> O(1) < O(log n) < O(n) < O(n log n) < O(n²).
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="col learn-card-item" data-cat="db_net">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #0d9488, #2563eb)"><i class="bi bi-database-fill"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Cơ sở dữ liệu</span>
+        </div>
+        <h6 class="fw-bold mb-2">10. Khóa chính, Khóa ngoại & Toàn vẹn dữ liệu</h6>
+        <p class="small text-muted mb-0">
+          Khóa chính (Primary Key) xác định duy nhất từng dòng; khóa ngoại (Foreign Key) liên kết giữa các bảng để đảm bảo tính toàn vẹn tham chiếu trong cơ sở dữ liệu quan hệ.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Lợi ích:</strong> Ngăn chặn lưu giá trị tham chiếu không tồn tại ở bảng cha và giúp truy vấn kết nối dữ liệu chính xác.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="col learn-card-item" data-cat="db_net">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #0284c7, #2563eb)"><i class="bi bi-hdd-network"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Web & HTTP</span>
+        </div>
+        <h6 class="fw-bold mb-2">11. Giao thức HTTP & ý nghĩa mã trạng thái</h6>
+        <p class="small text-muted mb-0">
+          HTTP vận hành theo mô hình Client - Server. Mã <code>200</code> báo yêu cầu thành công; <code>403</code> từ chối quyền; <code>404</code> không tìm thấy trang; <code>500</code> lỗi xử lý ở phía máy chủ.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Lưu ý:</strong> Khi gặp lỗi 500 trên Django, kiểm tra log traceback ở terminal hoặc view xử lý dữ liệu.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <div class="col learn-card-item" data-cat="db_net">
+    <div class="study-article-card">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="article-ic-box" style="background: linear-gradient(135deg, #059669, #0284c7)"><i class="bi bi-kanban-fill"></i></span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill">Phương pháp học & KTPM</span>
+        </div>
+        <h6 class="fw-bold mb-2">12. Ôn tập theo chu kỳ 45p/5p & đánh giá năng lực</h6>
+        <p class="small text-muted mb-0">
+          Học tập trung 45 phút rồi nghỉ 5 phút giúp duy trì sự tỉnh táo; làm bài 30 câu sau khi đọc khái niệm giúp nhận diện nhanh phần kiến thức còn yếu để ôn tập có trọng tâm.
+        </p>
+        <div class="extra-note-panel d-none js-detail">
+          <strong>Quy trình gợi ý:</strong> Đọc bài → Bật đồng hồ 45p → Làm bài 30 câu → Xem chuyên đề yếu nhất ở trang Phân tích năng lực.
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+        <button type="button" class="btn btn-sm btn-link text-primary fw-bold p-0 text-decoration-none js-toggle-detail">Đọc thêm</button>
+        <a href="{% url 'courses:take_quiz' %}" class="small fw-semibold text-muted text-decoration-none">Làm bài thi →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if courses %}
+<section class="mt-5">
+  <h5 class="fw-bold text-primary mb-3"><i class="bi bi-journal-bookmark-fill me-2"></i>Khóa học trong hệ thống</h5>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for c in courses %}
+    <div class="col">
+      <div class="study-article-card">
+        <div>
+          <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">Khóa học</span>
+          <h6 class="fw-bold mb-2">{{ c.title }}</h6>
+          <p class="small text-muted mb-3">{{ c.description|default:"Chuyên đề học tập và đánh giá năng lực." }}</p>
+        </div>
+        <a href="{% url 'courses:take_quiz' %}" class="btn-blue-outline w-100 justify-content-center">Làm bài đánh giá</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const filterBtns = document.querySelectorAll("#learnFilterBar .filter-pill-btn");
+    const items = document.querySelectorAll("#learnArticleList .learn-card-item");
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-filter");
+        filterBtns.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+
+        items.forEach(function (item) {
+          const cat = item.getAttribute("data-cat");
+          item.style.display = (target === "all" || cat === target) ? "" : "none";
+        });
+      });
+    });
+
+    document.querySelectorAll(".js-toggle-detail").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const card = btn.closest(".study-article-card");
+        const panel = card ? card.querySelector(".js-detail") : null;
+        if (!panel) return;
+        const hidden = panel.classList.contains("d-none");
+        panel.classList.toggle("d-none", !hidden);
+        btn.textContent = hidden ? "Thu gọn" : "Đọc thêm";
+      });
+    });
+  })();
+</script>
+{% endblock %}

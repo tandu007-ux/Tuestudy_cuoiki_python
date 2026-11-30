@@ -1,0 +1,204 @@
+{% extends "courses/base.html" %}
+
+{% block title %}Đăng nhập hệ thống — TueStudy{% endblock %}
+
+{% block extra_css %}
+<style>
+  .login-shell {
+    max-width: 540px;
+    margin: 24px auto;
+    background: var(--bg-solid);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.07);
+  }
+
+  .role-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .role-pick-card {
+    border: 2px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-canvas);
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .role-pick-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .role-pick-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    margin: 0 auto 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #fff;
+  }
+
+  /* Sinh viên: Xanh Dương */
+  .role-pick-card[data-role="student"] .role-pick-icon { background: #2563eb; }
+  .role-pick-card[data-role="student"].active {
+    border-color: #2563eb;
+    background: rgba(37, 99, 235, 0.08);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+  }
+
+  /* Giảng viên: Tím */
+  .role-pick-card[data-role="lecturer"] .role-pick-icon { background: #6d28d2; }
+  .role-pick-card[data-role="lecturer"].active {
+    border-color: #6d28d2;
+    background: rgba(109, 40, 210, 0.08);
+    box-shadow: 0 6px 16px rgba(109, 40, 210, 0.16);
+  }
+
+  /* Quản trị viên (Admin): Xanh Lá */
+  .role-pick-card[data-role="admin"] .role-pick-icon { background: #059669; }
+  .role-pick-card[data-role="admin"].active {
+    border-color: #059669;
+    background: rgba(5, 150, 105, 0.10);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.18);
+  }
+
+  .login-submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+    background: #2563eb;
+    transition: all 0.2s ease;
+  }
+  .login-submit-btn:hover {
+    opacity: 0.94;
+    transform: translateY(-1px);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <div class="text-center mb-4">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-2 text-white fw-bold fs-4"
+         id="loginBrandBadge" style="width: 48px; height: 48px; background: #2563eb;">
+      T
+    </div>
+    <h4 class="fw-bold mb-1">Đăng nhập TueStudy</h4>
+    <p class="small text-muted mb-0">Chọn không gian làm việc phù hợp với tài khoản của bạn</p>
+  </div>
+
+  <!-- 3 KHUNG CHỌN VAI TRÒ: SINH VIÊN (XANH DƯƠNG) / GIẢNG VIÊN (TÍM) / QUẢN TRỊ VIÊN (XANH LÁ) -->
+  <div class="role-grid-3" id="roleSelectorGrid">
+    <div class="role-pick-card {% if selected_role == 'student' or not selected_role %}active{% endif %}" data-role="student">
+      <div class="role-pick-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <div class="fw-bold small">Sinh viên</div>
+      <div class="text-muted" style="font-size: 0.72rem;">Học & Thi 30 câu</div>
+    </div>
+
+    <div class="role-pick-card {% if selected_role == 'lecturer' %}active{% endif %}" data-role="lecturer">
+      <div class="role-pick-icon"><i class="bi bi-easel2-fill"></i></div>
+      <div class="fw-bold small">Giảng viên</div>
+      <div class="text-muted" style="font-size: 0.72rem;">Soạn đề & Chấm điểm</div>
+    </div>
+
+    <div class="role-pick-card {% if selected_role == 'admin' %}active{% endif %}" data-role="admin">
+      <div class="role-pick-icon"><i class="bi bi-shield-lock-fill"></i></div>
+      <div class="fw-bold small">Quản trị viên</div>
+      <div class="text-muted" style="font-size: 0.72rem;">Admin Studio</div>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'courses:login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="login_role" id="loginRoleInput" value="{{ selected_role|default:'student' }}" />
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Tên đăng nhập</label>
+      <div class="input-group">
+        <span class="input-group-text bg-transparent"><i class="bi bi-person"></i></span>
+        <input type="text" name="username" class="form-control" value="{{ entered_username|default:'' }}" placeholder="Nhập tên tài khoản..." required autofocus />
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label small fw-semibold">Mật khẩu</label>
+      <div class="input-group">
+        <span class="input-group-text bg-transparent"><i class="bi bi-key"></i></span>
+        <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu..." required />
+      </div>
+    </div>
+
+    <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
+      Đăng nhập với chế độ Sinh viên
+    </button>
+  </form>
+
+  <div class="text-center mt-4 pt-3 border-top small text-muted">
+    Chưa có tài khoản sinh viên?
+    <a href="{% url 'courses:register' %}" class="fw-bold text-decoration-none" style="color: var(--accent);">Đăng ký ngay</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const roleMeta = {
+      student: {
+        color: "#2563eb",
+        label: "Đăng nhập với chế độ Sinh viên"
+      },
+      lecturer: {
+        color: "#6d28d2",
+        label: "Đăng nhập với chế độ Giảng viên"
+      },
+      admin: {
+        color: "#059669",
+        label: "Đăng nhập Quản trị viên (Admin Studio)"
+      }
+    };
+
+    const cards = document.querySelectorAll(".role-pick-card");
+    const roleInput = document.getElementById("loginRoleInput");
+    const submitBtn = document.getElementById("loginSubmitBtn");
+    const brandBadge = document.getElementById("loginBrandBadge");
+
+    function applyRoleUI(role) {
+      const cfg = roleMeta[role] || roleMeta.student;
+      if (roleInput) roleInput.value = role;
+      if (submitBtn) {
+        submitBtn.style.background = cfg.color;
+        submitBtn.textContent = cfg.label;
+      }
+      if (brandBadge) {
+        brandBadge.style.background = cfg.color;
+      }
+      cards.forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-role") === role);
+      });
+    }
+
+    cards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        applyRoleUI(card.getAttribute("data-role"));
+      });
+    });
+
+    applyRoleUI(roleInput ? roleInput.value : "student");
+  })();
+</script>
+{% endblock %}

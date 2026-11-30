@@ -1,0 +1,70 @@
+{% extends 'courses/base.html' %}
+{% block title %}TueStudy - Thư Viện Sách ID & Tài Liệu{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="badge bg-info bg-opacity-25 text-info px-3 py-2 rounded-pill fw-semibold mb-2">
+    <i class="bi bi-book-half me-1"></i> TÀI NGUYÊN SỐ
+  </span>
+  <h2 class="fw-bold text-white">Thư Viện Sách ID & Tra Cứu Tài Liệu</h2>
+  <p class="text-secondary">
+    Tra cứu nhanh đầu sách giáo trình, tài liệu lập trình chính thống gắn liền với mã ID định danh.
+  </p>
+</div>
+
+<div class="d-flex flex-column gap-3">
+  <!-- Sách 1 -->
+  <div class="p-4 rounded-3 border border-secondary bg-dark d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <span class="badge bg-primary">ID: BOOK-TOAN-01</span>
+        <h5 class="fw-bold text-white mb-0">Giáo Trình Toán Rời Rạc</h5>
+      </div>
+      <p class="text-secondary small mb-0">
+        Tài liệu chuẩn phục vụ tư duy logic, đồ thị và thuật toán cho sinh viên công nghệ thông tin.
+      </p>
+    </div>
+    <div class="flex-shrink-0">
+      <a href="#" class="btn btn-sm btn-outline-info rounded-pill px-4">
+        <i class="bi bi-book me-1"></i> Đọc sách online
+      </a>
+    </div>
+  </div>
+
+  <!-- Sách 2 -->
+  <div class="p-4 rounded-3 border border-secondary bg-dark d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <span class="badge bg-success">ID: BOOK-CNT-02</span>
+        <h5 class="fw-bold text-white mb-0">Cấu Trúc Dữ Liệu & Giải Thuật</h5>
+      </div>
+      <p class="text-secondary small mb-0">
+        Tổng hợp code mẫu Java/Python minh họa các cấu trúc Linked List, Stack, Queue.
+      </p>
+    </div>
+    <div class="flex-shrink-0">
+      <a href="#" class="btn btn-sm btn-outline-success rounded-pill px-4">
+        <i class="bi bi-book me-1"></i> Đọc sách online
+      </a>
+    </div>
+  </div>
+
+  <!-- Sách 3 -->
+  <div class="p-4 rounded-3 border border-secondary bg-dark d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <span class="badge bg-warning text-dark">ID: BOOK-WEB-03</span>
+        <h5 class="fw-bold text-white mb-0">Lập Trình Web Django Framework</h5>
+      </div>
+      <p class="text-secondary small mb-0">
+        Hướng dẫn xây dựng hệ thống web MVC toàn diện từ cơ bản đến nâng cao cho đồ án.
+      </p>
+    </div>
+    <div class="flex-shrink-0">
+      <a href="#" class="btn btn-sm btn-outline-warning rounded-pill px-4">
+        <i class="bi bi-book me-1"></i> Đọc sách online
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

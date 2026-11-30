@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Studio — TueStudy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+      body {
+        background: radial-gradient(circle at top right, #172554 0%, #0b1120 55%);
+        color: #e2e8f0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+      }
+      .studio-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid #1e293b;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25);
+      }
+      .kpi-box {
+        background: linear-gradient(145deg, #1e3a8a, #0f172a);
+        border: 1px solid #2563eb;
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .table-dark-custom {
+        --bs-table-bg: transparent;
+        --bs-table-color: #e2e8f0;
+        --bs-table-border-color: #1e293b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container py-4" style="max-width: 1140px;">
+      <div class="studio-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold mb-2">
+              <i class="bi bi-shield-lock-fill me-1"></i> BẢNG ĐIỀU KHIỂN ADMIN STUDIO
+            </span>
+            <h3 class="fw-bold text-white m-0">Quản trị hệ thống TueStudy</h3>
+            <div class="small text-secondary mt-1">
+              Quản trị viên: <strong class="text-info">{{ request.user.username }}</strong>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/workspace/?role=student" class="btn btn-sm btn-outline-info rounded-pill px-3">
+              Giao diện Sinh viên
+            </a>
+            <a href="/workspace/?role=lecturer" class="btn btn-sm btn-outline-light rounded-pill px-3">
+              Giao diện Giảng viên
+            </a>
+            <a href="/admin/" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-dark">
+              Django Admin
+            </a>
+            <a href="{% url 'courses:logout' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              Đăng xuất
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-info rounded-3 shadow-sm border-0">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box">
+            <div class="small text-info">Tổng tài khoản</div>
+            <div class="fs-2 fw-bold text-white">{{ total_users }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box">
+            <div class="small text-info">Khóa học &amp; đề thi</div>
+            <div class="fs-2 fw-bold text-white">{{ total_courses }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box">
+            <div class="small text-info">Câu hỏi CSDL</div>
+            <div class="fs-2 fw-bold text-white">{{ total_questions }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box">
+            <div class="small text-info">Lượt thi / Điểm TB</div>
+            <div class="fs-2 fw-bold text-white">
+              {{ total_results }} <span class="fs-6 text-warning">({{ avg_system_score }}/10)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="studio-card h-100">
+            <h5 class="fw-bold text-white mb-3">
+              <i class="bi bi-person-plus-fill text-info me-1"></i> Tạo tài khoản mới
+            </h5>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="create_user" />
+              <div class="mb-2">
+                <label class="form-label small text-secondary">Tên đăng nhập</label>
+                <input
+                  type="text"
+                  name="new_username"
+                  class="form-control form-control-sm bg-dark text-white border-secondary"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label small text-secondary">Mật khẩu</label>
+                <input
+                  type="password"
+                  name="new_password"
+                  class="form-control form-control-sm bg-dark text-white border-secondary"
+                  required
+                />
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="make_staff" value="1" id="studioMakeStaff" />
+                <label class="form-check-label small" for="studioMakeStaff">
+                  Cấp quyền Giảng viên / Staff
+                </label>
+              </div>
+              <button type="submit" class="btn btn-info btn-sm rounded-pill px-4 fw-bold text-dark">
+                Tạo tài khoản
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="studio-card h-100">
+            <h5 class="fw-bold text-white mb-3">
+              <i class="bi bi-people-fill text-warning me-1"></i> Danh sách tài khoản &amp; quyền
+            </h5>
+            <div class="table-responsive">
+              <table class="table table-dark-custom table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Tài khoản</th>
+                    <th>Quyền</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for u in users_list %}
+                    <tr>
+                      <td class="fw-bold">{{ u.username }}</td>
+                      <td>
+                        {% if u.is_superuser %}
+                          <span class="badge bg-warning text-dark">Admin</span>
+                        {% elif u.is_staff %}
+                          <span class="badge bg-info text-dark">Giảng viên / Staff</span>
+                        {% else %}
+                          <span class="badge bg-secondary">Sinh viên</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if u.id != request.user.id %}
+                          <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_staff" />
+                            <input type="hidden" name="user_id" value="{{ u.id }}" />
+                            <button type="submit" class="btn btn-outline-warning btn-sm py-0 px-2 rounded-pill">
+                              Đổi quyền Staff
+                            </button>
+                          </form>
+                        {% else %}
+                          <span class="small text-secondary">Tài khoản hiện tại</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h5 class="fw-bold text-white mb-3">
+          <i class="bi bi-clipboard-check text-success me-1"></i> Kết quả bài thi trên toàn hệ thống
+        </h5>
+        <div class="table-responsive">
+          <table class="table table-dark-custom table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Tài khoản</th>
+                <th>Bài thi</th>
+                <th>Điểm</th>
+                <th>Thời gian</th>
+                <th>Xóa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in results_list %}
+                <tr>
+                  <td class="fw-bold">{{ r.user.username }}</td>
+                  <td>{{ r.quiz_title }}</td>
+                  <td class="text-info fw-bold">{{ r.score }}/10</td>
+                  <td>{{ r.duration_seconds }} giây</td>
+                  <td>
+                    <form method="post" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_result" />
+                      <input type="hidden" name="result_id" value="{{ r.id }}" />
+                      <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill">Xóa</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center text-secondary">Chưa có bài thi nào.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

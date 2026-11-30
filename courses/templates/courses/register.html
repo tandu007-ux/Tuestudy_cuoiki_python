@@ -1,0 +1,83 @@
+{% extends 'courses/base.html' %} {% block title %}TueStudy - Đăng Ký Tài
+Khoản{% endblock %} {% block content %}
+<div
+  class="container-fluid px-0 py-4 d-flex justify-content-center align-items-center"
+  style="min-height: 70vh"
+>
+  <div
+    class="p-4 rounded-4 border border-secondary bg-card shadow-sm"
+    style="max-width: 420px; width: 100%"
+  >
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-main">Tạo Tài Khoản TueStudy</h3>
+      <p class="text-secondary small mb-0">
+        Đăng ký để lưu trữ tiến độ học tập và điểm số của bạn
+      </p>
+    </div>
+
+    <!-- Hiển thị thông báo lỗi nếu có -->
+    {% if messages %}
+    <div class="mb-3">
+      {% for message in messages %}
+      <div class="alert alert-danger py-2 small mb-1" role="alert">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label small fw-bold text-main">Tên đăng nhập</label>
+        <input
+          type="text"
+          name="username"
+          class="form-control bg-transparent text-main border-secondary"
+          placeholder="Nhập tên tài khoản..."
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-bold text-main"
+          >Email (Tùy chọn)</label
+        >
+        <input
+          type="email"
+          name="email"
+          class="form-control bg-transparent text-main border-secondary"
+          placeholder="name@example.com"
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small fw-bold text-main">Mật khẩu</label>
+        <input
+          type="password"
+          name="password"
+          class="form-control bg-transparent text-main border-secondary"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100 rounded-pill py-2.5 fw-bold shadow"
+      >
+        <i class="bi bi-person-plus me-1"></i> Đăng Ký Ngay
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <span class="text-secondary small">Đã có tài khoản? </span>
+      <a
+        href="{% url 'courses:login' %}"
+        class="text-primary text-decoration-none small fw-bold"
+        >Đăng nhập ngay</a
+      >
+    </div>
+  </div>
+</div>
+{% endblock %}

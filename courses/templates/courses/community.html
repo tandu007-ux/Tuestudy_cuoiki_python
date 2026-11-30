@@ -1,0 +1,54 @@
+{% extends 'courses/base.html' %} {% block title %}TueStudy - Cộng Đồng Thảo
+Luận{% endblock %} {% block content %}
+<div class="mb-4">
+  <span
+    class="badge bg-warning bg-opacity-25 text-warning px-3 py-2 rounded-pill fw-semibold mb-2"
+  >
+    <i class="bi bi-people me-1"></i> KẾT NỐI
+  </span>
+  <h2 class="fw-bold text-white">Cộng Đồng Thảo Luận & Chia Sẻ Code</h2>
+  <p class="text-secondary">
+    Nơi giao lưu học tập, giải đáp bài tập thuật toán và kết nối mạng xã hội
+    cùng sinh viên CNTT.
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- Thẻ Discord -->
+  <div class="col-md-6">
+    <div class="p-4 rounded-3 border border-secondary bg-dark h-100">
+      <h5 class="fw-bold text-primary mb-3">
+        <i class="bi bi-discord me-2"></i>Kênh Thảo Luận Trực Tuyến
+      </h5>
+      <p class="text-secondary small mb-4">
+        Tham gia ngay nhóm cộng đồng trực tuyến để trao đổi đồ án và hỏi đáp
+        trực tiếp cùng giảng viên.
+      </p>
+      <a
+        href="https://discord.com/"
+        target="_blank"
+        class="btn btn-primary rounded-pill px-4"
+        ><i class="bi bi-box-arrow-up-right me-1"></i> Tham gia Discord</a
+      >
+    </div>
+  </div>
+  <!-- Thẻ GitHub -->
+  <div class="col-md-6">
+    <div class="p-4 rounded-3 border border-secondary bg-dark h-100">
+      <h5 class="fw-bold text-success mb-3">
+        <i class="bi bi-github me-2"></i>Kho Lưu Trữ Mã Nguồn Mở
+      </h5>
+      <p class="text-secondary small mb-4">
+        Truy cập source code chính thức của dự án TueStudy trên GitHub để đóng
+        góp và học hỏi.
+      </p>
+      <a
+        href="https://github.com/"
+        target="_blank"
+        class="btn btn-outline-light rounded-pill px-4"
+        ><i class="bi bi-github me-1"></i> Xem kho lưu trữ</a
+      >
+    </div>
+  </div>
+</div>
+{% endblock %}

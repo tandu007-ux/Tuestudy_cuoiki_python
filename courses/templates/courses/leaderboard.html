@@ -1,0 +1,85 @@
+{% extends 'courses/base.html' %} {% block title %}TueStudy - Bảng Xếp Hạng Học
+Tập{% endblock %} {% block content %}
+<div class="container-fluid px-0 py-2" style="max-width: 900px">
+  <div class="mb-4 text-center">
+    <h2 class="fw-bold mb-1">
+      <i class="bi bi-trophy-fill text-warning me-2"></i>Bảng Xếp Hạng Tích Cực
+      Tuần Này
+    </h2>
+    <p class="text-secondary mb-0">
+      Vinh danh những sinh viên có thành tích học tập, tổng số giờ rèn luyện và
+      điểm số cao nhất hệ thống.
+    </p>
+  </div>
+
+  <!-- BẢNG VINH DANH -->
+  <div class="p-4 rounded-4 border border-secondary bg-card shadow-sm">
+    <div class="table-responsive">
+      <table
+        class="table table-dark table-hover align-middle mb-0"
+        style="background: transparent"
+      >
+        <thead>
+          <tr class="text-secondary border-bottom border-secondary">
+            <th scope="col" class="py-3">Hạng</th>
+            <th scope="col" class="py-3">Sinh viên</th>
+            <th scope="col" class="py-3 text-center">Tổng giờ học</th>
+            <th scope="col" class="py-3 text-center">Chuỗi học (Streak)</th>
+            <th scope="col" class="py-3 text-end">Điểm tích lũy</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in top_students %}
+          <tr>
+            <th scope="row" class="py-3">
+              {% if forloop.counter == 1 %}
+              <span
+                class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill"
+                ><i class="bi bi-award-fill me-1"></i> Top 1</span
+              >
+              {% elif forloop.counter == 2 %}
+              <span class="badge bg-secondary px-2.5 py-1.5 rounded-pill"
+                >Top 2</span
+              >
+              {% elif forloop.counter == 3 %}
+              <span class="badge bg-danger px-2.5 py-1.5 rounded-pill"
+                >Top 3</span
+              >
+              {% else %}
+              <span class="text-secondary">#{{ forloop.counter }}</span>
+              {% endif %}
+            </th>
+            <td class="py-3 fw-bold text-main">
+              <div class="d-flex align-items-center gap-2">
+                <div
+                  class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                  style="width: 32px; height: 32px; font-size: 0.85rem"
+                >
+                  {{ student.user.username|slice:":1"|upper }}
+                </div>
+                {{ student.user.username }}
+              </div>
+            </td>
+            <td class="py-3 text-center text-info fw-semibold">
+              {{ student.total_study_hours }} Giờ
+            </td>
+            <td class="py-3 text-center text-warning fw-semibold">
+              <i class="bi bi-fire me-1"></i>{{ student.streak_days }} Ngày
+            </td>
+            <td class="py-3 text-end fw-bold text-success fs-5">
+              {{ student.total_score }}đ
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-secondary py-4">
+              Chưa có dữ liệu xếp hạng. Hãy bắt đầu học tập ngay nhé!
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

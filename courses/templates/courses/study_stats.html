@@ -1,0 +1,150 @@
+{% extends 'courses/base.html' %} {% block title %}Phân tích năng lực - Hệ thống
+thi trắc nghiệm và đánh giá năng lực{% endblock %} {% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Phân tích năng lực theo tương tác thực tế</h3>
+    <p class="text-muted mb-0">
+      Tổng hợp từ {{ total_attempts }} lượt làm bài thi trắc nghiệm của bạn.
+    </p>
+  </div>
+  <a
+    href="{% url 'courses:take_quiz' %}"
+    class="btn btn-primary rounded-3 px-4 fw-semibold"
+  >
+    <i class="bi bi-play-circle-fill me-2"></i> Làm bài thi mới
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="clean-card p-4">
+      <div class="text-muted small fw-semibold">ĐIỂM TRUNG BÌNH</div>
+      <div class="fs-2 fw-bold text-dark mt-1">{{ avg_score }} / 10</div>
+      <div class="small text-muted mt-1">{{ total_attempts }} bài đã nộp</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="clean-card p-4">
+      <div class="text-muted small fw-semibold">TỶ LỆ TRẢ LỜI ĐÚNG</div>
+      <div class="fs-2 fw-bold text-primary mt-1">{{ accuracy_pct }}%</div>
+      <div class="small text-muted mt-1">
+        {{ total_correct }} / {{ total_answered_q }} câu đúng
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="clean-card p-4">
+      <div class="text-muted small fw-semibold">CHUYÊN ĐỀ MẠNH NHẤT</div>
+      <div class="fs-6 fw-bold text-success mt-2">
+        {% if strongest_topic %}{{ strongest_topic.0 }} ({{ strongest_topic.1
+        }}%){% else %}Chưa có dữ liệu{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="clean-card p-4">
+      <div class="text-muted small fw-semibold">CHUYÊN ĐỀ CẦN CỦNG CỐ</div>
+      <div class="fs-6 fw-bold text-warning mt-2">
+        {% if weakest_topic %}{{ weakest_topic.0 }} ({{ weakest_topic.1 }}%){%
+        else %}Chưa có dữ liệu{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="clean-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Biểu đồ tỷ lệ đúng theo chuyên đề (%)</h5>
+      {% if topic_labels %}
+      <canvas id="realTopicChart" height="170"></canvas>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        Chưa có bài thi nào được nộp. Hãy vào mục
+        <strong>Thi trắc nghiệm</strong> và nộp bài để xem phân tích thật.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="clean-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Đánh giá năng lực tự động</h5>
+      {% if total_attempts > 0 %}
+      <p class="small mb-2">
+        <strong>Mạnh nhất:</strong> {{ strongest_topic.0 }} đạt
+        <strong>{{ strongest_topic.1 }}%</strong>.
+      </p>
+      <p class="small mb-0">
+        <strong>Cần củng cố:</strong> {{ weakest_topic.0 }} đang đạt
+        <strong>{{ weakest_topic.1 }}%</strong>, nên ưu tiên ôn thêm phần này.
+      </p>
+      {% else %}
+      <p class="small text-muted mb-0">
+        Hệ thống sẽ đánh giá điểm mạnh/yếu ngay sau khi bạn nộp bài thi đầu
+        tiên.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="clean-card p-4">
+  <h5 class="fw-bold mb-3">Lịch sử làm bài</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Đề thi</th>
+          <th>Thời gian nộp</th>
+          <th>Điểm số</th>
+          <th>Số câu</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td class="fw-semibold">{{ r.quiz_title }}</td>
+          <td class="text-muted small">
+            {{ r.submitted_at|date:"d/m/Y H:i" }}
+          </td>
+          <td class="fw-bold text-success">{{ r.score }}</td>
+          <td>
+            <span class="badge bg-primary bg-opacity-10 text-primary"
+              >{{ r.total_questions }} câu</span
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">
+            Chưa có bài thi nào được lưu.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if topic_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('realTopicChart').getContext('2d');
+  new Chart(ctx, {
+      type: 'bar',
+      data: {
+          labels: {{ topic_labels|safe }},
+          datasets: [{
+              label: 'Tỷ lệ đúng (%)',
+              data: {{ topic_percentages|safe }},
+              backgroundColor: 'rgba(37, 99, 235, 0.85)',
+              borderRadius: 8
+          }]
+      },
+      options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true, max: 100 } }
+      }
+  });
+</script>
+{% endif %} {% endblock %}

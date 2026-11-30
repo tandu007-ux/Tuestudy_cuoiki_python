@@ -1,0 +1,169 @@
+{% extends "courses/base.html" %}
+
+{% block title %}Lộ trình học & Gợi ý ôn tập — TueStudy{% endblock %}
+
+{% block extra_css %}
+<style>
+  .roadmap-hero {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(124, 58, 237, 0.12) 50%, rgba(16, 185, 129, 0.12) 100%);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .eval-card {
+    background: var(--bg-solid);
+    border: 1.5px solid rgba(37, 99, 235, 0.25);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.08);
+    margin-bottom: 24px;
+  }
+
+  .eval-metric-box {
+    background: linear-gradient(135deg, #f0f6ff 0%, #f5f0ff 100%);
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    border-radius: 14px;
+    padding: 16px 18px;
+    height: 100%;
+  }
+  html[data-theme="dark"] .eval-metric-box {
+    background: rgba(30, 41, 59, 0.85);
+  }
+
+  .roadmap-step-card {
+    background: var(--bg-solid);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 18px;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .roadmap-step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.10);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- TIÊU ĐỀ LỘ TRÌNH HỌC -->
+<section class="roadmap-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <span class="badge rounded-pill mb-2 px-3 py-1" style="background: var(--accent); color: #fff;">
+      <i class="bi bi-stars me-1"></i>Lộ trình cá nhân hóa thông minh
+    </span>
+    <h3 class="fw-bold mb-1">Lộ Trình Học Tập & Gợi Ý Ôn Luyện</h3>
+    <p class="small text-muted mb-0">Hệ thống tự động phân tích điểm số 30 câu để đề xuất chuyên đề ưu tiên cho {{ user.username }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'courses:take_quiz' %}" class="btn-blue-solid">
+      <i class="bi bi-play-fill"></i> Làm đề kiểm tra mới
+    </a>
+    <a href="{% url 'courses:study_stats' %}" class="btn-blue-outline">
+      <i class="bi bi-bar-chart-line"></i> Xem biểu đồ
+    </a>
+  </div>
+</section>
+
+<!-- KẾT QUẢ ĐÁNH GIÁ NĂNG LỰC GẦN NHẤT (ĐÃ SỬA LỖI BIẾN DJANGO) -->
+{% with latest_attempt=attempts.first %}
+<section class="eval-card">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-3" style="width: 48px; height: 48px; background: rgba(37, 99, 235, 0.14); color: #2563eb; font-size: 1.4rem;">
+      <i class="bi bi-graph-up-arrow"></i>
+    </div>
+    <div>
+      <h5 class="fw-bold mb-0">Kết Quả Đánh Giá Năng Lực Gần Nhất</h5>
+      <div class="small text-muted">Phân tích từ hệ thống kiểm tra 30 câu hỏi tự động</div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-5">
+      <div class="eval-metric-box">
+        <div class="small text-muted mb-1">Môn học vừa kiểm tra:</div>
+        <div class="fw-bold fs-5 text-dark">
+          {{ latest_attempt.subject_name|default:"Lập Trình Hướng Đối Tượng (OOP Java)" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <div class="eval-metric-box">
+        <div class="small text-muted mb-1">Điểm đạt được:</div>
+        <div class="fw-bold fs-4 text-success">
+          {{ latest_attempt.score|default:role_ctx.my_avg_score }}/10
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4">
+      <div class="eval-metric-box">
+        <div class="small text-muted mb-1">Chuyên đề cần củng cố:</div>
+        <div class="fw-bold fs-6 text-danger">
+          {{ latest_attempt.weak_topic|default:"Đa hình & Kế thừa trong OOP" }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
+
+<!-- LỘ TRÌNH 4 CHẶNG CHINH PHỤC KIẾN THỨC -->
+<section class="mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-signpost-2-fill text-primary me-2"></i>Lộ trình 4 chặng đề xuất dành cho bạn</h5>
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-3">
+      <div class="roadmap-step-card">
+        <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">Chặng 1 • Nền tảng</span>
+        <h6 class="fw-bold mb-1">Python & Django Web</h6>
+        <p class="small text-muted mb-3">Nắm vững mô hình MVT, ORM truy vấn dữ liệu và Template.</p>
+        <a href="{% url 'courses:take_quiz' %}?bank=python_django" class="btn-blue-outline w-100 justify-content-center">Luyện đề Chặng 1</a>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="roadmap-step-card">
+        <span class="badge bg-info-subtle text-info rounded-pill mb-2">Chặng 2 • Tư duy</span>
+        <h6 class="fw-bold mb-1">Cấu trúc dữ liệu & Giải thuật</h6>
+        <p class="small text-muted mb-3">Thành thạo Big-O, tìm kiếm nhị phân, sắp xếp và cây nhị phân.</p>
+        <a href="{% url 'courses:take_quiz' %}?bank=dsa" class="btn-blue-outline w-100 justify-content-center">Luyện đề Chặng 2</a>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="roadmap-step-card">
+        <span class="badge bg-warning-subtle text-warning rounded-pill mb-2">Chặng 3 • Thiết kế</span>
+        <h6 class="fw-bold mb-1">Lập trình hướng đối tượng</h6>
+        <p class="small text-muted mb-3">Ôn tập 4 tính chất đóng gói, kế thừa, đa hình, trừu tượng.</p>
+        <a href="{% url 'courses:take_quiz' %}?bank=oop_java" class="btn-blue-outline w-100 justify-content-center">Luyện đề Chặng 3</a>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="roadmap-step-card">
+        <span class="badge bg-success-subtle text-success rounded-pill mb-2">Chặng 4 • Hệ thống</span>
+        <h6 class="fw-bold mb-1">Cơ sở dữ liệu & SQL</h6>
+        <p class="small text-muted mb-3">Thiết kế khóa ngoại, chuẩn hóa bảng và tối ưu câu lệnh JOIN.</p>
+        <a href="{% url 'courses:take_quiz' %}?bank=database" class="btn-blue-outline w-100 justify-content-center">Luyện đề Chặng 4</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CÁC CHUYÊN ĐỀ YẾU GHI NHẬN TỪ LỊCH SỬ THI -->
+{% if weak_topics %}
+<section class="p-4 rounded-4 border" style="background: var(--bg-solid); border-color: var(--border-subtle) !important;">
+  <h6 class="fw-bold mb-3"><i class="bi bi-bullseye text-danger me-2"></i>Danh sách chuyên đề hệ thống khuyên bạn ôn lại ngay</h6>
+  <div class="d-flex flex-wrap gap-2">
+    {% for topic in weak_topics %}
+      <a href="{% url 'courses:take_quiz' %}" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold" style="background: rgba(244, 63, 94, 0.1); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.25);">
+        <i class="bi bi-arrow-repeat me-1"></i> {{ topic }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,519 @@
+{% extends "courses/base.html" %}
+{% load static %}
+
+{% block title %}TueStudy — Trang chủ Học tập & Luyện đề CNTT{% endblock %}
+
+{% block extra_css %}
+<style>
+  .welcome-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(124, 58, 237, 0.11) 50%, rgba(14, 165, 233, 0.12) 100%);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+  }
+
+  .welcome-avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  }
+  body.role-lecturer .welcome-avatar { background: linear-gradient(135deg, #6d28d2, #c026d3); }
+  body.role-admin .welcome-avatar { background: linear-gradient(135deg, #059669, #0d9488); }
+
+  /* ================= BENTO HERO BANNER GIỐNG MẪU ================= */
+  .ts-bento-hero {
+    background: radial-gradient(circle at 20% 20%, #16213e 0%, #0b1120 65%, #070b14 100%);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 24px;
+    padding: 36px 32px;
+    margin-bottom: 30px;
+    color: #ffffff;
+    box-shadow: 0 20px 45px rgba(11, 17, 32, 0.24);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ts-bento-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #7dd3fc;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .ts-bento-title {
+    font-weight: 800;
+    font-size: clamp(1.75rem, 3.1vw, 2.55rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .ts-bento-title span {
+    background: linear-gradient(90deg, #60a5fa, #a78bfa, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ts-bento-desc {
+    color: #94a3b8;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  .ts-bento-btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 22px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ts-bento-btn-primary:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(79, 70, 229, 0.55);
+  }
+
+  .ts-bento-btn-outline {
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+    padding: 11px 22px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.2s ease;
+  }
+  .ts-bento-btn-outline:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+    border-color: #ffffff;
+  }
+
+  /* LƯỚI BENTO BÊN PHẢI */
+  .ts-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 767px) {
+    .ts-bento-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .ts-bento-featured {
+    grid-column: span 2;
+    grid-row: span 2;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #3b82f6 100%);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.35);
+    transition: transform 0.22s ease;
+  }
+  .ts-bento-featured:hover {
+    color: #ffffff;
+    transform: translateY(-3px);
+  }
+
+  .ts-bento-tile {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 16px;
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    min-height: 86px;
+    transition: all 0.2s ease;
+  }
+  .ts-bento-tile:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(99, 102, 241, 0.55);
+    transform: translateY(-3px);
+  }
+  .ts-bento-tile i {
+    font-size: 1.45rem;
+  }
+
+  /* THẺ KHÓA HỌC & THỐNG KÊ */
+  .udemy-card {
+    background: var(--bg-solid);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .udemy-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgba(37, 99, 235, 0.12);
+  }
+
+  .udemy-card-thumb {
+    height: 135px;
+    padding: 16px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .udemy-pill-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .stat-pastel-card {
+    background: var(--bg-solid);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 1. DẢI CHÀO MỪNG CÁ NHÂN HÓA -->
+<section class="welcome-strip">
+  {% if user.is_authenticated %}
+    <div class="welcome-avatar">{{ user.username|slice:":2"|upper }}</div>
+    <div class="flex-grow-1">
+      <h4 class="fw-bold mb-1">Chào mừng {{ user.username }} trở lại!</h4>
+      <div class="d-flex flex-wrap align-items-center gap-3 small">
+        <span class="text-muted">Vai trò hiện tại: <strong>{{ role_ctx.role_label }}</strong></span>
+        <a href="{% url 'courses:take_quiz' %}" class="fw-bold text-decoration-underline" style="color: var(--accent);">
+          Làm bài thi trắc nghiệm 30 câu
+        </a>
+        <a href="#" data-bs-toggle="modal" data-bs-target="#dailyGoalModal" class="fw-bold text-decoration-underline text-primary">
+          <i class="bi bi-journal-check me-1"></i>Ghi chú mục tiêu hôm nay
+        </a>
+        {% if user.is_staff or user.is_superuser %}
+          <a href="{% url 'courses:role_workspace' %}?role=lecturer" class="fw-bold text-decoration-underline" style="color: #6d28d2;">
+            Không gian Giảng viên
+          </a>
+        {% endif %}
+        {% if user.is_superuser %}
+          <a href="{% url 'courses:admin_studio' %}" class="fw-bold text-decoration-underline" style="color: #059669;">
+            Mở Admin Studio
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="welcome-avatar"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="flex-grow-1">
+      <h4 class="fw-bold mb-1">Chào mừng bạn đến với TueStudy!</h4>
+      <div class="d-flex flex-wrap align-items-center gap-3 small">
+        <span class="text-muted">Chọn không gian đăng nhập:</span>
+        <a href="{% url 'courses:login' %}?role=student" class="fw-bold text-decoration-underline" style="color: #2563eb;">Sinh viên</a>
+        <a href="{% url 'courses:login' %}?role=lecturer" class="fw-bold text-decoration-underline" style="color: #6d28d2;">Giảng viên</a>
+        <a href="{% url 'courses:login' %}?role=admin" class="fw-bold text-decoration-underline" style="color: #059669;">Quản trị viên</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- 2. BENTO HERO BANNER NẰM NGAY DƯỚI KHỐI CHÀO MỪNG -->
+<section class="ts-bento-hero">
+  <div class="row align-items-center g-4">
+    <!-- Cột trái: Tiêu đề lớn & Nút hành động -->
+    <div class="col-lg-5">
+      <div class="ts-bento-badge">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span>Nền tảng học lập trình đại học</span>
+      </div>
+
+      <h1 class="ts-bento-title">
+        TUESTUDY<br>
+        <span>TỰ HỌC LÀ SỨC MẠNH TO LỚN</span>
+      </h1>
+
+      <p class="ts-bento-desc">
+        Hệ thống chia làm 3 nhóm môn học chuẩn xác: Toán rời rạc & Giải tích, Lập trình & CNTT đầy đủ từ cơ bản đến nâng cao, và Tiếng Anh căn bản dành cho sinh viên.
+      </p>
+
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'courses:course_list' %}" class="ts-bento-btn-primary">
+          <i class="bi bi-compass me-2"></i>Khám phá khóa học
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'courses:take_quiz' %}" class="ts-bento-btn-outline">
+            <i class="bi bi-lightning-charge me-2"></i>Luyện đề miễn phí
+          </a>
+        {% else %}
+          <a href="{% url 'courses:register' %}" class="ts-bento-btn-outline">
+            <i class="bi bi-person-plus me-2"></i>Đăng ký miễn phí
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Cột phải: Lưới Bento các môn học tương tác -->
+    <div class="col-lg-7">
+      <div class="ts-bento-grid">
+        <!-- Ô lớn 2x2 Nổi bật -->
+        <a href="{% url 'courses:course_list' %}" class="ts-bento-featured">
+          <div>
+            <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(255, 255, 255, 0.22); font-size: 0.72rem;">Nổi bật</span>
+            <h4 class="fw-bold mb-1">TueStudy.cc</h4>
+            <p class="small mb-0 opacity-75">Học mọi nơi, vươn xa mọi giới hạn.</p>
+          </div>
+          <div class="d-flex align-items-center justify-content-between mt-3">
+            <span class="d-inline-block rounded-circle bg-white" style="width: 30px; height: 30px;"></span>
+            <span class="small fw-semibold opacity-75">Khám phá ngay →</span>
+          </div>
+        </a>
+
+        <!-- Hàng 1 phải -->
+        <a href="{% url 'courses:take_quiz' %}?bank=networking" class="ts-bento-tile">
+          <i class="bi bi-filetype-html" style="color: #fb923c;"></i>
+          <span>HTML5</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=networking" class="ts-bento-tile">
+          <i class="bi bi-filetype-css" style="color: #38bdf8;"></i>
+          <span>CSS3</span>
+        </a>
+
+        <!-- Hàng 2 phải -->
+        <a href="{% url 'courses:take_quiz' %}?bank=networking" class="ts-bento-tile">
+          <i class="bi bi-filetype-js" style="color: #facc15;"></i>
+          <span>JavaScript</span>
+        </a>
+        <a href="{% url 'courses:course_list' %}?q=TypeScript" class="ts-bento-tile">
+          <i class="bi bi-filetype-tsx" style="color: #60a5fa;"></i>
+          <span>TypeScript</span>
+        </a>
+
+        <!-- Hàng 3: 4 ô -->
+        <a href="{% url 'courses:course_list' %}?q=React" class="ts-bento-tile">
+          <i class="bi bi-code-square" style="color: #22d3ee;"></i>
+          <span>ReactJS</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=python_django" class="ts-bento-tile">
+          <i class="bi bi-filetype-py" style="color: #60a5fa;"></i>
+          <span>Python</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=oop_java" class="ts-bento-tile">
+          <i class="bi bi-cup-hot-fill" style="color: #fb923c;"></i>
+          <span>Java</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=dsa" class="ts-bento-tile">
+          <i class="bi bi-cpu-fill" style="color: #0ea5e9;"></i>
+          <span>C++</span>
+        </a>
+
+        <!-- Hàng 4: 4 ô đầy đặn -->
+        <a href="{% url 'courses:course_list' %}?q=C%23" class="ts-bento-tile">
+          <i class="bi bi-code-slash" style="color: #4ade80;"></i>
+          <span>C# .NET</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=dsa" class="ts-bento-tile">
+          <i class="bi bi-calculator-fill" style="color: #34d399;"></i>
+          <span>Toán học</span>
+        </a>
+        <a href="{% url 'courses:book_list' %}" class="ts-bento-tile">
+          <i class="bi bi-translate" style="color: #c084fc;"></i>
+          <span>Tiếng Anh</span>
+        </a>
+        <a href="{% url 'courses:take_quiz' %}?bank=database" class="ts-bento-tile">
+          <i class="bi bi-database-fill" style="color: #38bdf8;"></i>
+          <span>SQL & CSDL</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LĨNH VỰC & BỘ ĐỀ NỔI BẬT -->
+<section class="mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+    <div>
+      <h3 class="fw-bold mb-1">Lĩnh vực sẽ học & luyện đề tiếp theo</h3>
+      <p class="small text-muted mb-0">Chọn trực tiếp bộ đề 30 câu theo chuyên đề hoặc mở khóa học trên hệ thống</p>
+    </div>
+    <a href="{% url 'courses:course_list' %}" class="btn-blue-outline">Xem tất cả khóa học ({{ role_ctx.courses }})</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="udemy-card">
+        <div class="udemy-card-thumb" style="background: linear-gradient(135deg, #1d4ed8, #3b82f6);">
+          <span class="badge bg-white text-dark align-self-start"><i class="bi bi-star-fill text-warning me-1"></i>Chuyên đề cốt lõi</span>
+          <i class="bi bi-filetype-py fs-1 opacity-75 align-self-end"></i>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h6 class="fw-bold mb-1">Bộ đề Python & Django Web Framework</h6>
+          <div class="small text-muted mb-2">Kiến trúc MVT, ORM, Views & Forms</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="udemy-pill-tag" style="background: #fef08a; color: #713f12;">30 câu trắc nghiệm</span>
+            <span class="udemy-pill-tag bg-light text-dark border">Chấm tự động</span>
+          </div>
+          <a href="{% url 'courses:take_quiz' %}?bank=python_django" class="btn-blue-solid justify-content-center mt-auto">Vào thi ngay</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="udemy-card">
+        <div class="udemy-card-thumb" style="background: linear-gradient(135deg, #6d28d2, #9333ea);">
+          <span class="badge bg-white text-dark align-self-start"><i class="bi bi-lightning-fill text-primary me-1"></i>Tư duy thuật toán</span>
+          <i class="bi bi-diagram-3 fs-1 opacity-75 align-self-end"></i>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h6 class="fw-bold mb-1">Cấu trúc dữ liệu & Giải thuật (DSA)</h6>
+          <div class="small text-muted mb-2">Độ phức tạp Big-O, Tìm kiếm, Sắp xếp, Cây</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="udemy-pill-tag" style="background: #d1fae5; color: #065f46;">Phổ biến</span>
+            <span class="udemy-pill-tag bg-light text-dark border">30 câu hỏi</span>
+          </div>
+          <a href="{% url 'courses:take_quiz' %}?bank=dsa" class="btn-blue-solid justify-content-center mt-auto">Vào thi ngay</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="udemy-card">
+        <div class="udemy-card-thumb" style="background: linear-gradient(135deg, #c2410c, #f97316);">
+          <span class="badge bg-white text-dark align-self-start"><i class="bi bi-boxes text-danger me-1"></i>Hướng đối tượng</span>
+          <i class="bi bi-cpu fs-1 opacity-75 align-self-end"></i>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h6 class="fw-bold mb-1">Lập trình hướng đối tượng (OOP / Java)</h6>
+          <div class="small text-muted mb-2">Đóng gói, Kế thừa, Đa hình & Trừu tượng</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="udemy-pill-tag" style="background: #fef08a; color: #713f12;">Trọng tâm thi</span>
+            <span class="udemy-pill-tag bg-light text-dark border">30 câu hỏi</span>
+          </div>
+          <a href="{% url 'courses:take_quiz' %}?bank=oop_java" class="btn-blue-solid justify-content-center mt-auto">Vào thi ngay</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="udemy-card">
+        <div class="udemy-card-thumb" style="background: linear-gradient(135deg, #047857, #10b981);">
+          <span class="badge bg-white text-dark align-self-start"><i class="bi bi-database-check text-success me-1"></i>Dữ liệu quan hệ</span>
+          <i class="bi bi-hdd-stack fs-1 opacity-75 align-self-end"></i>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h6 class="fw-bold mb-1">Cơ sở dữ liệu & Truy vấn SQL</h6>
+          <div class="small text-muted mb-2">Khóa chính, Khóa ngoại, Chuẩn hóa & JOIN</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="udemy-pill-tag" style="background: #e0f2fe; color: #075985;">Thực hành</span>
+            <span class="udemy-pill-tag bg-light text-dark border">30 câu hỏi</span>
+          </div>
+          <a href="{% url 'courses:take_quiz' %}?bank=database" class="btn-blue-solid justify-content-center mt-auto">Vào thi ngay</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. KHÓA HỌC MỚI TỪ CSDL -->
+{% if featured_courses %}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Khóa học & Đề thi mới cập nhật</h4>
+    <a href="{% url 'courses:course_list' %}" class="small fw-bold text-decoration-none" style="color: var(--accent);">Xem toàn bộ →</a>
+  </div>
+  <div class="row g-3">
+    {% for course in featured_courses|slice:":4" %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="udemy-card p-3">
+          <span class="badge rounded-pill align-self-start mb-2" style="background: var(--accent-soft); color: var(--accent);">
+            {{ course.category|default:"Khóa học CNTT" }}
+          </span>
+          <h6 class="fw-bold mb-2">{{ course.title }}</h6>
+          <p class="small text-muted flex-grow-1 mb-3">{{ course.description|truncatewords:16 }}</p>
+          <a href="{% url 'courses:course_list' %}?q={{ course.title|urlencode }}" class="btn-blue-outline justify-content-center">Mở khóa học</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- 5. THỐNG KÊ THỰC TẾ CỦA HỆ THỐNG -->
+<section class="row g-3">
+  <div class="col-6 col-md-3">
+    <div class="stat-pastel-card">
+      <div class="fw-bold fs-3 text-primary">{{ role_ctx.courses }}</div>
+      <div class="small text-muted">Khóa học đang mở</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pastel-card">
+      <div class="fw-bold fs-3" style="color: #7c3aed;">{{ role_ctx.questions }}</div>
+      <div class="small text-muted">Câu hỏi trong ngân hàng</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pastel-card">
+      <div class="fw-bold fs-3 text-success">{{ role_ctx.total_results }}</div>
+      <div class="small text-muted">Lượt thi đã chấm điểm</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pastel-card">
+      <div class="fw-bold fs-3 text-warning">{{ role_ctx.users }}</div>
+      <div class="small text-muted">Thành viên tham gia</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

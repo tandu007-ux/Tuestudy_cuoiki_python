@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hồ sơ cá nhân — TueStudy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+      body {
+        background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+        color: #0f172a;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+      }
+      .p-card {
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      }
+      .stat-box {
+        background: #f8fbff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .progress-item {
+        background: #f8fbff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-2xs mb-4">
+      <div class="container" style="max-width: 1040px;">
+        <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{% url 'courses:home' %}">
+          <span class="badge bg-primary rounded-3 p-2"><i class="bi bi-journal-code text-white"></i></span>
+          <span>TueStudy</span>
+        </a>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a href="{% url 'courses:role_workspace' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+            Không gian học tập
+          </a>
+
+          <!-- MENU HỒ SƠ XỔ XUỐNG -->
+          <div class="dropdown">
+            <button
+              class="btn btn-sm btn-primary rounded-pill px-3 fw-bold dropdown-toggle"
+              type="button"
+              id="profilePageDropdown"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-person-circle me-1"></i> Hồ sơ ({{ request.user.username }})
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2" aria-labelledby="profilePageDropdown">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-bold small text-dark">{{ request.user.username }}</div>
+                <div class="text-muted" style="font-size: 0.78rem;">
+                  {% if request.user.is_superuser %}Admin{% elif request.user.is_staff %}Giảng viên{% else %}Sinh viên{% endif %}
+                </div>
+              </li>
+              <li>
+                <a class="dropdown-item py-2 small" href="{% url 'courses:profile' %}">
+                  <i class="bi bi-person-badge me-2 text-primary"></i> Xem hồ sơ cá nhân
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2 small" href="{% url 'courses:study_stats' %}">
+                  <i class="bi bi-bar-chart-line me-2 text-success"></i> Điểm &amp; thời gian làm bài
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2 small" href="{% url 'courses:recommendations' %}">
+                  <i class="bi bi-lightbulb me-2 text-warning"></i> Gợi ý chuyên đề ôn tập
+                </a>
+              </li>
+              {% if request.user.is_superuser %}
+                <li>
+                  <a class="dropdown-item py-2 small" href="{% url 'courses:admin_studio' %}">
+                    <i class="bi bi-shield-lock me-2 text-dark"></i> Admin Studio
+                  </a>
+                </li>
+              {% endif %}
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
+                <a class="dropdown-item py-2 small text-danger" href="{% url 'courses:logout' %}">
+                  <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container pb-5" style="max-width: 1040px;">
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-info alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
+            <i class="bi bi-info-circle-fill me-1"></i> {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="p-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-1">HỒ SƠ CÁ NHÂN</span>
+            <h4 class="fw-bold text-primary m-0">{{ request.user.username }}</h4>
+            <div class="small text-muted mt-1">
+              Vai trò:
+              <strong>
+                {% if request.user.is_superuser %}
+                  Admin
+                {% elif request.user.is_staff %}
+                  Giảng viên
+                {% else %}
+                  Sinh viên
+                {% endif %}
+              </strong>
+              {% if request.user.email %}
+                • <span>{{ request.user.email }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'courses:take_quiz' %}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+              <i class="bi bi-play-circle me-1"></i> Làm bài trắc nghiệm
+            </a>
+            <a href="{% url 'courses:study_stats' %}" class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
+              Thống kê chi tiết
+            </a>
+            <a href="{% url 'courses:logout' %}" class="btn btn-outline-danger rounded-pill px-3">
+              Đăng xuất
+            </a>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="stat-box">
+              <div class="small text-muted">Điểm tích lũy</div>
+              <div class="fs-4 fw-bold text-primary">{{ profile.total_score|default:0 }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box">
+              <div class="small text-muted">Giờ học tích lũy</div>
+              <div class="fs-4 fw-bold text-primary">{{ profile.total_study_hours|default:0 }}h</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box">
+              <div class="small text-muted">Số lượt thi</div>
+              <div class="fs-4 fw-bold text-dark">{{ total_attempts }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box">
+              <div class="small text-muted">Điểm trung bình</div>
+              <div class="fs-4 fw-bold text-success">{{ avg_score }}/10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-card mb-4">
+        <h5 class="fw-bold text-primary mb-3">Tiến độ khóa học</h5>
+        <div class="d-flex flex-column gap-2">
+          {% for item in progress_list %}
+            <div class="progress-item d-flex justify-content-between align-items-center">
+              <div class="fw-semibold">{{ item.course.title }}</div>
+              <span class="badge bg-primary rounded-pill">{{ item.progress_percent|default:0 }}%</span>
+            </div>
+          {% empty %}
+            <div class="progress-item small text-muted">
+              Chưa có dữ liệu tiến độ khóa học. Bạn có thể bắt đầu làm bài trắc nghiệm để ghi nhận điểm và giờ học.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="p-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-primary m-0">Lịch sử bài thi gần đây</h5>
+          <a href="{% url 'courses:leaderboard' %}" class="small text-decoration-none fw-semibold">
+            Xem bảng xếp hạng <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Bài thi</th>
+                <th>Điểm</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recent_results %}
+                <tr>
+                  <td class="fw-semibold">{{ r.quiz_title }}</td>
+                  <td class="fw-bold text-primary">{{ r.score }}/10</td>
+                  <td>{{ r.duration_seconds }} giây</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="text-center text-muted">Chưa có bài thi nào.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

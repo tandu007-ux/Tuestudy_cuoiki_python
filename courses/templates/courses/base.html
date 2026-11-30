@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}TueStudy — Nền tảng Học tập & Đánh giá Năng lực{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        /* Nền màu pha pastel trẻ trung cho Sinh viên */
+        --bg-canvas: linear-gradient(135deg, #e7f0ff 0%, #f3e8ff 50%, #e4fbf7 100%);
+        --bg-surface: rgba(255, 255, 255, 0.88);
+        --bg-solid: rgba(255, 255, 255, 0.94);
+        --bg-soft: #eef4ff;
+        --text-main: #182230;
+        --text-muted: #5b6777;
+        --border-subtle: rgba(99, 102, 241, 0.16);
+        --shadow-nav: 0 4px 20px rgba(37, 99, 235, 0.08);
+        --shadow-drop: 0 14px 34px rgba(15, 23, 42, 0.15);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        /* Mặc định Sinh viên: Xanh Dương - Tím */
+        --accent: #2563eb;
+        --accent-2: #7c3aed;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --subbar-grad: linear-gradient(90deg, rgba(37, 99, 235, 0.10) 0%, rgba(124, 58, 237, 0.10) 50%, rgba(14, 165, 233, 0.10) 100%);
+      }
+
+      /* Giảng viên: Tím Hoàng Gia - Hồng Pastel */
+      body.role-lecturer {
+        --bg-canvas: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 50%, #eef2ff 100%);
+        --accent: #6d28d2;
+        --accent-2: #c026d3;
+        --accent-soft: rgba(109, 40, 210, 0.12);
+        --subbar-grad: linear-gradient(90deg, rgba(109, 40, 210, 0.11) 0%, rgba(192, 38, 211, 0.10) 50%, rgba(79, 70, 229, 0.11) 100%);
+      }
+
+      /* Quản trị viên (Admin): Xanh Lá - Ngọc Lam Pastel */
+      body.role-admin {
+        --bg-canvas: linear-gradient(135deg, #e6fcf5 0%, #ecfdf5 50%, #e0f2fe 100%);
+        --accent: #059669;
+        --accent-2: #0d9488;
+        --accent-soft: rgba(5, 150, 105, 0.13);
+        --subbar-grad: linear-gradient(90deg, rgba(5, 150, 105, 0.11) 0%, rgba(13, 148, 136, 0.10) 50%, rgba(2, 132, 199, 0.10) 100%);
+      }
+
+      html[data-theme="dark"] {
+        --bg-canvas: linear-gradient(135deg, #090e1a 0%, #11162b 50%, #0b1926 100%);
+        --bg-surface: rgba(17, 25, 40, 0.90);
+        --bg-solid: #162033;
+        --bg-soft: #1e293b;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border-subtle: rgba(148, 163, 184, 0.22);
+        --shadow-nav: 0 4px 18px rgba(0, 0, 0, 0.45);
+        --shadow-drop: 0 16px 36px rgba(0, 0, 0, 0.65);
+        --subbar-grad: linear-gradient(90deg, rgba(37, 99, 235, 0.18) 0%, rgba(124, 58, 237, 0.18) 50%, rgba(14, 165, 233, 0.18) 100%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Be Vietnam Pro", sans-serif;
+        background: var(--bg-canvas);
+        background-attachment: fixed;
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transition: background 0.25s var(--ease), color 0.22s var(--ease);
+      }
+
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] .clean-card,
+      html[data-theme="dark"] .modal-content,
+      html[data-theme="dark"] .dropdown-menu {
+        background-color: var(--bg-solid) !important;
+        color: var(--text-main) !important;
+        border-color: var(--border-subtle) !important;
+      }
+      html[data-theme="dark"] .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #e2e8f0;
+        --bs-table-border-color: rgba(148, 163, 184, 0.16);
+      }
+      html[data-theme="dark"] .table-light,
+      html[data-theme="dark"] .bg-light {
+        background-color: #1e293b !important;
+        color: #f1f5f9 !important;
+      }
+      html[data-theme="dark"] .text-dark { color: #f1f5f9 !important; }
+      html[data-theme="dark"] .form-control,
+      html[data-theme="dark"] .form-select {
+        background-color: #0f172a;
+        color: #f1f5f9;
+        border-color: #334155;
+      }
+
+      /* ================= HEADER 2 TẦNG ================= */
+      .ts-header-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 1040;
+        background: var(--bg-surface);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: var(--shadow-nav);
+      }
+
+      /* TẦNG 1: THANH CHÍNH */
+      .ts-top-main {
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 10px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .ts-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+
+      .ts-brand-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px var(--accent-soft);
+      }
+
+      .ts-brand-name {
+        font-weight: 800;
+        font-size: 1.28rem;
+        letter-spacing: -0.03em;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .ts-nav-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-main);
+        font-size: 0.87rem;
+        font-weight: 600;
+        padding: 8px 12px;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.18s ease, background-color 0.18s ease;
+      }
+      .ts-nav-btn:hover,
+      .ts-nav-btn.show {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* THANH TÌM KIẾM VIÊN THUỐC DÀI */
+      .ts-pill-search {
+        flex: 1;
+        min-width: 180px;
+        height: 44px;
+        border: 1.5px solid var(--border-subtle);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        gap: 10px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      html[data-theme="dark"] .ts-pill-search {
+        background: rgba(15, 23, 42, 0.75);
+      }
+      .ts-pill-search:focus-within {
+        border-color: var(--accent);
+        background: var(--bg-solid);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .ts-pill-search input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 0.88rem;
+        color: var(--text-main);
+      }
+
+      /* ICON ACTION BUTTONS */
+      .ts-icon-action {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid transparent;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.12rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        flex-shrink: 0;
+      }
+      .ts-icon-action:hover {
+        background: var(--accent);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+
+      .ts-dot-badge {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f43f5e, #ec4899);
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(244, 63, 94, 0.4);
+      }
+
+      /* AVATAR TRÒN */
+      .ts-user-avatar-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        transition: all 0.2s ease;
+      }
+      body.role-lecturer .ts-user-avatar-btn {
+        background: linear-gradient(135deg, #6d28d2, #c026d3);
+        box-shadow: 0 4px 12px rgba(109, 40, 210, 0.28);
+      }
+      body.role-admin .ts-user-avatar-btn {
+        background: linear-gradient(135deg, #059669, #0d9488);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      }
+      .ts-user-avatar-btn:hover,
+      .ts-user-avatar-btn.show {
+        transform: scale(1.06);
+      }
+
+      /* DROPDOWN MENU */
+      .ts-udemy-dropdown {
+        width: 300px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        box-shadow: var(--shadow-drop);
+        padding: 0;
+        overflow: hidden;
+        margin-top: 10px !important;
+      }
+
+      .ts-drop-profile-head {
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--subbar-grad);
+        text-decoration: none;
+        color: var(--text-main);
+        transition: opacity 0.18s ease;
+      }
+      .ts-drop-profile-head:hover { opacity: 0.92; }
+
+      .ts-drop-avatar-lg {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      body.role-lecturer .ts-drop-avatar-lg { background: linear-gradient(135deg, #6d28d2, #c026d3); }
+      body.role-admin .ts-drop-avatar-lg { background: linear-gradient(135deg, #059669, #0d9488); }
+
+      .ts-drop-section {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .ts-drop-section:last-child { border-bottom: none; }
+
+      .ts-drop-item {
+        padding: 9px 18px;
+        font-size: 0.86rem;
+        color: var(--text-main);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+      .ts-drop-item:hover {
+        background: var(--bg-soft);
+        color: var(--accent);
+      }
+
+      /* TẦNG 2: DẢI MÀU PHA PASTEL */
+      .ts-sub-bar-wrap {
+        background: var(--subbar-grad);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .ts-sub-bar {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 6px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .ts-sub-bar::-webkit-scrollbar { display: none; }
+
+      .ts-sub-link {
+        flex: 1;
+        justify-content: center;
+        color: var(--text-main);
+        text-decoration: none;
+        font-size: 0.84rem;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.2s ease;
+      }
+      .ts-sub-link:hover {
+        color: var(--accent);
+        background: rgba(255, 255, 255, 0.78);
+        transform: translateY(-1px);
+      }
+      html[data-theme="dark"] .ts-sub-link:hover {
+        background: rgba(30, 41, 59, 0.85);
+      }
+
+      .ts-sub-link.active {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #ffffff !important;
+        font-weight: 700;
+        box-shadow: 0 4px 14px var(--accent-soft);
+      }
+      .ts-sub-link.active i {
+        color: #ffffff !important;
+      }
+
+      .ts-sub-pill {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        color: var(--accent);
+      }
+      html[data-theme="dark"] .ts-sub-pill {
+        background: rgba(15, 23, 42, 0.75);
+      }
+      .ts-sub-link.active .ts-sub-pill {
+        background: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+      }
+
+      /* VÙNG NỘI DUNG CHÍNH */
+      .ts-page-body {
+        flex: 1;
+        width: 100%;
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 24px 20px 44px;
+      }
+
+      /* MODAL GHI CHÚ MỤC TIÊU HÔM NAY */
+      .goal-banner-card {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .goal-item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-soft);
+        transition: all 0.18s ease;
+      }
+      .goal-item-row.done {
+        opacity: 0.72;
+        background: rgba(16, 185, 129, 0.10);
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      .goal-item-row.done .goal-item-text {
+        text-decoration: line-through;
+        color: var(--text-muted);
+      }
+
+      /* BUTTON CHUNG */
+      .btn-blue-solid {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 8px 18px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px var(--accent-soft);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .btn-blue-solid:hover { color: #fff; opacity: 0.94; transform: translateY(-1px); }
+
+      .btn-blue-outline {
+        background: var(--bg-solid);
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-weight: 600;
+        font-size: 0.84rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.2s ease;
+      }
+      .btn-blue-outline:hover { background: var(--accent-soft); color: var(--accent); }
+
+      /* FOOTER 4 CỘT */
+      .ts-footer {
+        background: linear-gradient(135deg, #161b2e 0%, #1e1b4b 100%);
+        color: #d1d7dc;
+        padding: 40px 24px 24px;
+        margin-top: auto;
+      }
+      .ts-footer a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.84rem;
+        transition: color 0.18s ease;
+      }
+      .ts-footer a:hover { color: #ffffff; text-decoration: underline; }
+      .ts-footer-heading {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body class="role-{{ role_ctx.role }}">
+    <!-- ================= HEADER 2 TẦNG ================= -->
+    <header class="ts-header-wrap">
+      <!-- TẦNG 1: THANH ĐIỀU HƯỚNG CHÍNH -->
+      <div class="ts-top-main">
+        <!-- Logo -->
+        <a href="{% url 'courses:home' %}" class="ts-brand">
+          <span class="ts-brand-badge">T</span>
+          <span class="ts-brand-name">TueStudy</span>
+        </a>
+
+        <!-- Menu Khám phá bộ đề -->
+        <div class="dropdown d-none d-md-block">
+          <button class="ts-nav-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Khám phá <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="dropdown-menu ts-udemy-dropdown p-2" style="width: 310px;">
+            <div class="px-3 py-2 small fw-bold text-uppercase text-muted" style="font-size: 0.7rem;">Bộ đề trắc nghiệm 30 câu</div>
+            <a class="ts-drop-item rounded-2" href="{% url 'courses:take_quiz' %}?bank=python_django">
+              <span><i class="bi bi-filetype-py text-primary me-2"></i>Python & Django</span>
+              <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+            <a class="ts-drop-item rounded-2" href="{% url 'courses:take_quiz' %}?bank=dsa">
+              <span><i class="bi bi-diagram-3 text-info me-2"></i>Cấu trúc dữ liệu & Giải thuật</span>
+              <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+            <a class="ts-drop-item rounded-2" href="{% url 'courses:take_quiz' %}?bank=oop_java">
+              <span><i class="bi bi-boxes text-warning me-2"></i>Lập trình hướng đối tượng (OOP)</span>
+              <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+            <a class="ts-drop-item rounded-2" href="{% url 'courses:take_quiz' %}?bank=database">
+              <span><i class="bi bi-database text-success me-2"></i>Cơ sở dữ liệu & SQL</span>
+              <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+            <a class="ts-drop-item rounded-2" href="{% url 'courses:take_quiz' %}?bank=networking">
+              <span><i class="bi bi-globe text-danger me-2"></i>Mạng máy tính & Web</span>
+              <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Thanh tìm kiếm viên thuốc dài ở giữa -->
+        <form action="{% url 'courses:course_list' %}" method="get" class="ts-pill-search">
+          <i class="bi bi-search" style="color: var(--accent);"></i>
+          <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Tìm kiếm khóa học, lộ trình, bộ đề môn học..." />
+          {% if request.GET.q %}
+            <a href="{% url 'courses:course_list' %}" class="text-muted text-decoration-none" title="Xóa tìm kiếm"><i class="bi bi-x-circle-fill"></i></a>
+          {% endif %}
+        </form>
+
+        <!-- Các nút chức năng tương tác bên phải -->
+        <div class="d-flex align-items-center gap-1 gap-lg-2">
+          {% if user.is_authenticated %}
+            {% if role_ctx.role == 'admin' %}
+              <a href="{% url 'courses:admin_studio' %}" class="ts-nav-btn d-none d-xl-inline-flex fw-bold" style="color: #059669;">
+                <i class="bi bi-shield-lock-fill"></i> Admin Studio
+              </a>
+            {% elif role_ctx.role == 'lecturer' %}
+              <a href="{% url 'courses:role_workspace' %}?role=lecturer" class="ts-nav-btn d-none d-xl-inline-flex fw-bold" style="color: #6d28d2;">
+                <i class="bi bi-easel2-fill"></i> Không gian Giảng viên
+              </a>
+            {% else %}
+              <a href="{% url 'courses:role_workspace' %}?role=student" class="ts-nav-btn d-none d-xl-inline-flex">
+                Góc học tập
+              </a>
+            {% endif %}
+
+            <!-- Dropdown Học tập nhanh -->
+            <div class="dropdown d-none d-lg-block">
+              <button class="ts-nav-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Học tập
+              </button>
+              <div class="dropdown-menu ts-udemy-dropdown dropdown-menu-end p-3" style="width: 300px;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold small">Tiến độ của {{ user.username }}</span>
+                  <span class="badge rounded-pill" style="background: var(--accent-soft); color: var(--accent);">{{ role_ctx.role_label }}</span>
+                </div>
+                <div class="row g-2 text-center mb-3">
+                  <div class="col-6">
+                    <div class="p-2 rounded-3" style="background: var(--bg-soft);">
+                      <div class="fw-bold fs-6" style="color: var(--accent);">{{ role_ctx.my_avg_score }}/10</div>
+                      <div style="font-size: 0.7rem;" class="text-muted">Điểm trung bình</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-2 rounded-3" style="background: var(--bg-soft);">
+                      <div class="fw-bold fs-6 text-success">{{ role_ctx.my_attempts }} lượt</div>
+                      <div style="font-size: 0.7rem;" class="text-muted">Bài thi đã nộp</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-grid gap-2">
+                  <a href="{% url 'courses:take_quiz' %}" class="btn-blue-solid justify-content-center">Làm bài thi 30 câu ngay</a>
+                  <a href="{% url 'courses:recommendations' %}" class="btn-blue-outline justify-content-center">Xem lộ trình học</a>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a href="{% url 'courses:login' %}?role=lecturer" class="ts-nav-btn d-none d-xl-inline-flex">
+              Giảng dạy trên TueStudy
+            </a>
+          {% endif %}
+
+          <!-- Nút Ghi chú mục tiêu hôm nay -->
+          <button type="button" class="ts-icon-action" data-bs-toggle="modal" data-bs-target="#dailyGoalModal" title="Ghi chú mục tiêu hôm nay">
+            <i class="bi bi-journal-check"></i>
+            <span class="ts-dot-badge" id="headerGoalBadge">3</span>
+          </button>
+
+          <!-- Nút Đồng hồ 45:00 -->
+          <button type="button" id="headerClockBtn" class="ts-icon-action" data-bs-toggle="modal" data-bs-target="#studyClockModal" title="Đồng hồ tập trung 45 phút">
+            <i class="bi bi-alarm-fill"></i>
+          </button>
+
+          <!-- Nút Chuông thông báo -->
+          <div class="dropdown">
+            <button type="button" class="ts-icon-action" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo & Gợi ý ôn tập">
+              <i class="bi bi-bell-fill"></i>
+              {% if role_ctx.my_weak_count > 0 %}
+                <span class="ts-dot-badge">{{ role_ctx.my_weak_count }}</span>
+              {% endif %}
+            </button>
+            <div class="dropdown-menu ts-udemy-dropdown dropdown-menu-end p-3" style="width: 310px;">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small">Thông báo & Gợi ý ôn tập</span>
+                <a href="{% url 'courses:recommendations' %}" class="small text-decoration-none fw-semibold" style="color: var(--accent);">Mở lộ trình</a>
+              </div>
+              {% if user.is_authenticated and role_ctx.weak_topics_list %}
+                <div class="small text-muted mb-2">Các chuyên đề cần củng cố thêm:</div>
+                <div class="d-flex flex-column gap-2 mb-2">
+                  {% for topic in role_ctx.weak_topics_list %}
+                    <a href="{% url 'courses:take_quiz' %}" class="p-2 rounded-3 text-decoration-none d-flex align-items-center justify-content-between" style="background: var(--bg-soft); color: var(--text-main);">
+                      <span class="small fw-semibold text-truncate"><i class="bi bi-exclamation-circle text-warning me-2"></i>{{ topic }}</span>
+                      <span class="badge bg-primary rounded-pill">Ôn ngay</span>
+                    </a>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="p-3 rounded-3 text-center small text-muted" style="background: var(--bg-soft);">
+                  Hệ thống đang hoạt động với <strong>{{ role_ctx.courses }} khóa học</strong> và <strong>{{ role_ctx.exams }} bộ đề</strong> sẵn sàng!
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Nút Đổi giao diện Sáng / Tối -->
+          <button type="button" id="tsThemeToggle" class="ts-icon-action" title="Đổi giao diện Sáng / Tối">
+            <i class="bi bi-moon-stars-fill"></i>
+          </button>
+
+          <!-- AVATAR TRÒN MỞ MENU ĐẦY ĐỦ -->
+          {% if user.is_authenticated %}
+            <div class="dropdown">
+              <button type="button" class="ts-user-avatar-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Tài khoản {{ user.username }}">
+                {{ user.username|slice:":2"|upper }}
+              </button>
+
+              <div class="dropdown-menu ts-udemy-dropdown dropdown-menu-end">
+                <a href="{% url 'courses:profile' %}" class="ts-drop-profile-head">
+                  <div class="ts-drop-avatar-lg">{{ user.username|slice:":2"|upper }}</div>
+                  <div class="overflow-hidden">
+                    <div class="fw-bold text-truncate">{{ user.username }}</div>
+                    <div class="small text-muted text-truncate">{{ user.email|default:"thanhvien@tuestudy.edu.vn" }}</div>
+                    <span class="badge rounded-pill mt-1" style="background: var(--accent-soft); color: var(--accent); font-size: 0.68rem;">
+                      Chế độ: {{ role_ctx.role_label }}
+                    </span>
+                  </div>
+                </a>
+
+                <div class="ts-drop-section">
+                  <a class="ts-drop-item" href="{% url 'courses:role_workspace' %}?role=student">
+                    <span><i class="bi bi-person-badge text-primary me-2"></i>Chế độ Sinh viên</span>
+                    {% if role_ctx.role == 'student' %}<i class="bi bi-check-lg text-primary"></i>{% endif %}
+                  </a>
+
+                  {% if user.is_staff or user.is_superuser %}
+                    <a class="ts-drop-item fw-semibold" href="{% url 'courses:role_workspace' %}?role=lecturer" style="color: #6d28d2;">
+                      <span><i class="bi bi-easel2 me-2"></i>Chế độ Giảng viên</span>
+                      {% if role_ctx.role == 'lecturer' %}<i class="bi bi-check-lg" style="color: #6d28d2;"></i>{% endif %}
+                    </a>
+                    <a class="ts-drop-item" href="{% url 'courses:role_workspace' %}?role=lecturer&export=csv">
+                      <span><i class="bi bi-file-earmark-spreadsheet me-2"></i>Xuất bảng điểm CSV</span>
+                    </a>
+                  {% endif %}
+
+                  {% if user.is_superuser %}
+                    <a class="ts-drop-item fw-bold" href="{% url 'courses:admin_studio' %}" style="color: #059669;">
+                      <span><i class="bi bi-shield-lock-fill me-2"></i>Admin Studio</span>
+                      <span class="badge rounded-pill" style="background: rgba(5, 150, 105, 0.14); color: #059669;">{{ role_ctx.users }} user</span>
+                    </a>
+                  {% endif %}
+                </div>
+
+                <div class="ts-drop-section">
+                  <a class="ts-drop-item" href="{% url 'courses:home' %}">
+                    <span>Trang chủ</span>
+                  </a>
+                  <a class="ts-drop-item" href="{% url 'courses:course_list' %}">
+                    <span>Học chung</span>
+                    <span class="badge bg-light text-dark border">{{ role_ctx.courses }}</span>
+                  </a>
+                  <a class="ts-drop-item" href="{% url 'courses:take_quiz' %}">
+                    <span>Phần thi (30 câu)</span>
+                    <span class="badge bg-light text-dark border">{{ role_ctx.exams }} đề</span>
+                  </a>
+                  <a class="ts-drop-item" href="{% url 'courses:recommendations' %}">
+                    <span>Lộ trình học tập</span>
+                    {% if role_ctx.my_weak_count %}<span class="badge bg-warning text-dark rounded-pill">{{ role_ctx.my_weak_count }}</span>{% endif %}
+                  </a>
+                  <a class="ts-drop-item" href="{% url 'courses:study_stats' %}">
+                    <span>Phần phân tích & Thống kê</span>
+                    <span class="small fw-bold" style="color: var(--accent);">{{ role_ctx.my_avg_score }}/10</span>
+                  </a>
+                  <a class="ts-drop-item" href="{% url 'courses:profile' %}">
+                    <span>Hồ sơ & Cài đặt tài khoản</span>
+                  </a>
+                </div>
+
+                <div class="ts-drop-section">
+                  <a class="ts-drop-item text-danger fw-semibold" href="{% url 'courses:logout' %}">
+                    <span>Đăng xuất</span>
+                    <i class="bi bi-box-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a href="{% url 'courses:login' %}?role=student" class="btn-blue-outline ms-1">Đăng nhập</a>
+            <a href="{% url 'courses:register' %}" class="btn-blue-solid d-none d-sm-inline-flex">Đăng ký</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- TẦNG 2: CÓ MỤC TRANG CHỦ + LỘ TRÌNH + CÁC PHÂN KHU -->
+      <div class="ts-sub-bar-wrap">
+        <nav class="ts-sub-bar" aria-label="Điều hướng phân khu chính">
+          <a href="{% url 'courses:home' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <i class="bi bi-house-door-fill text-primary"></i>
+            <span>Trang chủ</span>
+          </a>
+
+          <a href="{% url 'courses:course_list' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'course_list' %}active{% endif %}">
+            <i class="bi bi-journal-code text-indigo"></i>
+            <span>Học chung</span>
+            <span class="ts-sub-pill">{{ role_ctx.courses }}</span>
+          </a>
+
+          <a href="{% url 'courses:take_quiz' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'take_quiz' %}active{% endif %}">
+            <i class="bi bi-ui-checks-grid text-danger"></i>
+            <span>Phần thi</span>
+            <span class="ts-sub-pill">{{ role_ctx.exams }} đề</span>
+          </a>
+
+          <a href="{% url 'courses:recommendations' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'recommendations' %}active{% endif %}">
+            <i class="bi bi-signpost-split-fill text-success"></i>
+            <span>Lộ trình học</span>
+            {% if role_ctx.my_weak_count > 0 %}
+              <span class="ts-sub-pill">{{ role_ctx.my_weak_count }}</span>
+            {% endif %}
+          </a>
+
+          <a href="{% url 'courses:book_list' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'book_list' %}active{% endif %}">
+            <i class="bi bi-journal-bookmark-fill text-warning"></i>
+            <span>Tài liệu giáo trình</span>
+          </a>
+
+          <a href="{% url 'courses:leaderboard' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">
+            <i class="bi bi-trophy-fill text-warning"></i>
+            <span>Bảng xếp hạng</span>
+          </a>
+
+          <a href="{% url 'courses:study_stats' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'study_stats' %}active{% endif %}">
+            <i class="bi bi-graph-up-arrow text-info"></i>
+            <span>Phần phân tích</span>
+          </a>
+
+          <a href="{% url 'courses:community' %}" class="ts-sub-link {% if request.resolver_match.url_name == 'community' %}active{% endif %}">
+            <i class="bi bi-chat-dots-fill text-primary"></i>
+            <span>Cộng đồng</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ================= VÙNG NỘI DUNG CHÍNH ================= -->
+    <main class="ts-page-body">
+      {% if messages %}
+        <div class="d-flex flex-column gap-2 mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'primary' }}{% endif %} alert-dismissible fade show rounded-3 border-0 shadow-sm mb-0" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- ================= FOOTER THÔNG TIN ĐẦY ĐỦ ================= -->
+    <footer class="ts-footer">
+      <div class="container" style="max-width: 1360px;">
+        <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+          <div class="col-lg-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="ts-brand-badge" style="width: 32px; height: 32px; font-size: 1rem;">T</span>
+              <span class="fw-bold fs-5 text-white">TueStudy</span>
+            </div>
+            <p class="small text-secondary mb-3" style="line-height: 1.65;">
+              Nền tảng tự học, lưu trữ giáo trình, xây dựng lộ trình và luyện đề trắc nghiệm 30 câu chấm điểm tự động dành cho Sinh viên & Giảng viên ngành Công nghệ Thông tin.
+            </p>
+            <div class="small text-light">
+              <span class="badge bg-success me-2">Trực tuyến</span>
+              {{ role_ctx.courses }} khóa học • {{ role_ctx.questions }} câu hỏi • {{ role_ctx.total_results }} lượt thi
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="ts-footer-heading">Phân khu học tập</div>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+              <li><a href="{% url 'courses:home' %}">Trang chủ</a></li>
+              <li><a href="{% url 'courses:course_list' %}">Học chung</a></li>
+              <li><a href="{% url 'courses:take_quiz' %}">Phần thi 30 câu</a></li>
+              <li><a href="{% url 'courses:recommendations' %}">Lộ trình học</a></li>
+              <li><a href="{% url 'courses:book_list' %}">Tài liệu giáo trình</a></li>
+            </ul>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="ts-footer-heading">Phân tích & Tiện ích</div>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+              <li><a href="{% url 'courses:leaderboard' %}">Bảng xếp hạng</a></li>
+              <li><a href="{% url 'courses:study_stats' %}">Phần phân tích</a></li>
+              <li><a href="{% url 'courses:community' %}">Cộng đồng hỏi đáp</a></li>
+              <li><a href="#" data-bs-toggle="modal" data-bs-target="#dailyGoalModal">Ghi chú mục tiêu hôm nay</a></li>
+            </ul>
+          </div>
+
+          <div class="col-md-4 col-lg-3">
+            <div class="ts-footer-heading">Liên hệ & Hỗ trợ</div>
+            <ul class="list-unstyled d-flex flex-column gap-2 small text-secondary mb-0">
+              <li><i class="bi bi-geo-alt-fill text-light me-2"></i>Khu đô thị Đại học, Đà Nẵng</li>
+              <li><i class="bi bi-envelope-fill text-light me-2"></i>hotro@tuestudy.edu.vn</li>
+              <li><i class="bi bi-telephone-fill text-light me-2"></i>(0236) 3888 999 (8:00 – 21:00)</li>
+              <li><i class="bi bi-shield-check text-success me-2"></i>TueStudy Smart LMS v2.6 (2026)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 gap-2 small text-secondary">
+          <div>© 2026 <strong class="text-white">TueStudy, Inc.</strong> Bảo lưu mọi quyền.</div>
+          <div class="d-flex gap-3">
+            <a href="{% url 'courses:login' %}?role=student">Cổng Sinh viên</a>
+            <span>•</span>
+            <a href="{% url 'courses:login' %}?role=lecturer">Cổng Giảng viên</a>
+            <span>•</span>
+            <a href="{% url 'courses:login' %}?role=admin">Cổng Quản trị viên</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MODAL ĐỒNG HỒ HỌC 45 PHÚT -->
+    <div class="modal fade" id="studyClockModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h6 class="modal-title fw-bold" style="color: var(--accent);"><i class="bi bi-alarm me-2"></i>Đồng hồ tập trung</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body text-center py-4">
+            <div id="clockModalDisplay" class="fw-bold my-2" style="font-size: 2.6rem;">45:00</div>
+            <div id="clockModalStatus" class="small text-muted mb-3">Phiên học 45 phút</div>
+            <div class="d-flex justify-content-center gap-2">
+              <button type="button" class="btn-blue-solid px-4" id="clockStartStopBtn">Bắt đầu</button>
+              <button type="button" class="btn-blue-outline px-3" id="clockResetBtn">Đặt lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL GHI CHÚ MỤC TIÊU HÔM NAY -->
+    <div class="modal fade" id="dailyGoalModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold" style="color: var(--accent);">
+              <i class="bi bi-journal-check me-2"></i>Ghi Chú Mục Tiêu Hôm Nay
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body p-4">
+            <!-- Thẻ tổng quan tiến độ mục tiêu -->
+            <div class="goal-banner-card mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <span class="badge bg-white text-dark rounded-pill px-3 py-1 mb-1">
+                    <i class="bi bi-calendar2-check me-1 text-primary"></i>Kế hoạch học tập trong ngày
+                  </span>
+                  <h6 class="fw-bold mb-0">Tự học mỗi ngày — Tích lũy kiến thức bền vững</h6>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold fs-5" id="goalProgressText">Hoàn thành: 0 / 3</div>
+                  <small class="opacity-75" id="goalPercentText">0% mục tiêu hôm nay</small>
+                </div>
+              </div>
+              <div class="progress bg-white bg-opacity-25" style="height: 8px; border-radius: 999px;">
+                <div id="goalProgressBar" class="progress-bar bg-warning" role="progressbar" style="width: 0%; border-radius: 999px;"></div>
+              </div>
+            </div>
+
+            <!-- Ô thêm mục tiêu mới -->
+            <form id="goalAddForm" class="input-group mb-3">
+              <input type="text" id="goalNewInput" class="form-control rounded-start-pill ps-3" placeholder="Nhập mục tiêu hôm nay (VD: Giải xong 30 câu Python, Ôn tập SQL JOIN...)" required />
+              <button type="submit" class="btn-blue-solid rounded-end-pill px-4">
+                <i class="bi bi-plus-lg"></i> Thêm mục tiêu
+              </button>
+            </form>
+
+            <!-- Danh sách mục tiêu -->
+            <div id="goalListContainer" class="d-flex flex-column gap-2 mb-3" style="max-height: 230px; overflow-y: auto;"></div>
+
+            <!-- Ô ghi chú tự do -->
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="dailyQuickMemo" class="small fw-bold text-muted">
+                  <i class="bi bi-pencil-square me-1"></i>Ghi chú nhanh công thức / ý tưởng cần nhớ:
+                </label>
+                <span class="small text-success" id="memoSavedHint">Tự động lưu trên trình duyệt</span>
+              </div>
+              <textarea id="dailyQuickMemo" rows="3" class="form-control rounded-3" placeholder="Ghi lại công thức toán rời rạc, cú pháp Python/Java hoặc nhắc nhở ôn thi..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        // 1. Dark / Light Mode
+        const savedTheme = localStorage.getItem("ts_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        const themeBtn = document.getElementById("tsThemeToggle");
+        function syncThemeIcon() {
+          if (!themeBtn) return;
+          const dark = document.documentElement.getAttribute("data-theme") === "dark";
+          themeBtn.innerHTML = dark ? '<i class="bi bi-sun-fill text-warning"></i>' : '<i class="bi bi-moon-stars-fill"></i>';
+        }
+        syncThemeIcon();
+        if (themeBtn) {
+          themeBtn.addEventListener("click", function () {
+            const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("ts_theme", next);
+            syncThemeIcon();
+          });
+        }
+
+        // 2. Đồng hồ 45 phút
+        let remaining = 45 * 60, timerId = null;
+        const mDisp = document.getElementById("clockModalDisplay");
+        const mStat = document.getElementById("clockModalStatus");
+        const sBtn = document.getElementById("clockStartStopBtn");
+        const rBtn = document.getElementById("clockResetBtn");
+        function fmt() {
+          const s = String(Math.floor(remaining / 60)).padStart(2, "0") + ":" + String(remaining % 60).padStart(2, "0");
+          if (mDisp) mDisp.textContent = s;
+        }
+        if (sBtn) {
+          sBtn.addEventListener("click", function () {
+            if (timerId) {
+              clearInterval(timerId); timerId = null;
+              sBtn.textContent = "Bắt đầu";
+              if (mStat) mStat.textContent = "Đã tạm dừng";
+            } else {
+              sBtn.textContent = "Tạm dừng";
+              if (mStat) mStat.textContent = "Đang đếm ngược...";
+              timerId = setInterval(function () {
+                if (remaining > 0) { remaining -= 1; fmt(); }
+                else { clearInterval(timerId); timerId = null; sBtn.textContent = "Bắt đầu"; if (mStat) mStat.textContent = "Hoàn thành phiên học!"; }
+              }, 1000);
+            }
+          });
+        }
+        if (rBtn) {
+          rBtn.addEventListener("click", function () {
+            if (timerId) { clearInterval(timerId); timerId = null; }
+            remaining = 45 * 60; fmt();
+            if (sBtn) sBtn.textContent = "Bắt đầu";
+            if (mStat) mStat.textContent = "Đã đặt lại 45:00";
+          });
+        }
+
+        // 3. Ghi chú mục tiêu hôm nay (lưu trên trình duyệt theo từng tài khoản)
+        const storageKey = "ts_daily_goals_{{ user.username|default:'guest' }}";
+        const memoKey = "ts_daily_memo_{{ user.username|default:'guest' }}";
+        const defaultGoals = [
+          { text: "Hoàn thành 1 đề trắc nghiệm 30 câu Python & Django", done: false },
+          { text: "Ôn tập 4 tính chất OOP (Đóng gói, Kế thừa, Đa hình, Trừu tượng)", done: false },
+          { text: "Xem lại phần phân tích điểm số & chuyên đề cần củng cố", done: false }
+        ];
+
+        let goals = [];
+        try {
+          const raw = localStorage.getItem(storageKey);
+          goals = raw ? JSON.parse(raw) : defaultGoals;
+        } catch (e) {
+          goals = defaultGoals;
+        }
+
+        const listEl = document.getElementById("goalListContainer");
+        const badgeEl = document.getElementById("headerGoalBadge");
+        const progText = document.getElementById("goalProgressText");
+        const pctText = document.getElementById("goalPercentText");
+        const progBar = document.getElementById("goalProgressBar");
+        const addForm = document.getElementById("goalAddForm");
+        const newInput = document.getElementById("goalNewInput");
+        const memoArea = document.getElementById("dailyQuickMemo");
+
+        function saveGoals() {
+          localStorage.setItem(storageKey, JSON.stringify(goals));
+        }
+
+        function renderGoals() {
+          if (!listEl) return;
+          const total = goals.length;
+          const doneCount = goals.filter(function (g) { return g.done; }).length;
+          const remainingCount = total - doneCount;
+          const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+          if (badgeEl) badgeEl.textContent = remainingCount;
+          if (progText) progText.textContent = "Hoàn thành: " + doneCount + " / " + total;
+          if (pctText) pctText.textContent = pct + "% mục tiêu hôm nay";
+          if (progBar) progBar.style.width = pct + "%";
+
+          if (!total) {
+            listEl.innerHTML = '<div class="text-center small text-muted py-3">Chưa có mục tiêu nào. Hãy thêm mục tiêu học tập đầu tiên cho hôm nay!</div>';
+            return;
+          }
+
+          listEl.innerHTML = "";
+          goals.forEach(function (g, i) {
+            const row = document.createElement("div");
+            row.className = "goal-item-row" + (g.done ? " done" : "");
+
+            const left = document.createElement("div");
+            left.className = "d-flex align-items-center gap-2 flex-grow-1";
+            left.style.cursor = "pointer";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "form-check-input mt-0";
+            cb.checked = !!g.done;
+
+            const span = document.createElement("span");
+            span.className = "goal-item-text small fw-semibold";
+            span.textContent = g.text;
+
+            left.appendChild(cb);
+            left.appendChild(span);
+            left.addEventListener("click", function () {
+              goals[i].done = !goals[i].done;
+              saveGoals();
+              renderGoals();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-sm btn-link text-danger p-0";
+            delBtn.title = "Xóa mục tiêu";
+            delBtn.innerHTML = '<i class="bi bi-trash3"></i>';
+            delBtn.addEventListener("click", function () {
+              goals.splice(i, 1);
+              saveGoals();
+              renderGoals();
+            });
+
+            row.appendChild(left);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+          });
+        }
+
+        if (addForm) {
+          addForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const val = (newInput.value || "").trim();
+            if (!val) return;
+            goals.unshift({ text: val, done: false });
+            newInput.value = "";
+            saveGoals();
+            renderGoals();
+          });
+        }
+
+        if (memoArea) {
+          memoArea.value = localStorage.getItem(memoKey) || "";
+          memoArea.addEventListener("input", function () {
+            localStorage.setItem(memoKey, memoArea.value);
+          });
+        }
+
+        renderGoals();
+      })();
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
