@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "TEN_THU_MUC/wsgi.py",
+      "src": "TueStudy/wsgi.py",
       "use": "@vercel/python"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "TEN_THU_MUC/wsgi.py"
+      "dest": "TueStudy/wsgi.py"
     }
   ]
 }
